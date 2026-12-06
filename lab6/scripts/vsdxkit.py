@@ -21,6 +21,9 @@ REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 # Шрифт шаблонов БГУИР: «GOST type B» (в SVG-превью подменяется на DejaVu Sans).
 UML_FONT = "GOST type B"
+GEN_SIZE = 0.13                     # длина стороны полого треугольника
+GEN_SPREAD = 19.0                  # полуугол при вершине, градусы
+GEN_BASE = GEN_SIZE * math.cos(math.radians(GEN_SPREAD))   # высота треугольника
 SVG_FONT = "DejaVu Sans"
 
 # Размеры в дюймах (1 пт = 1/72 дюйма).
@@ -331,8 +334,11 @@ class Page:
         h = max(maxy - miny, 0.0008)
         pin_x = minx + w / 2
         pin_y = self._vy(miny + h / 2)
+        pts = list(points)
+        if closed and (abs(pts[0][0] - pts[-1][0]) > 1e-6 or abs(pts[0][1] - pts[-1][1]) > 1e-6):
+            pts.append(pts[0])   # Visio рисует фигуру только при замкнутом контуре
         rows = []
-        for idx, (px, py) in enumerate(points):
+        for idx, (px, py) in enumerate(pts):
             local_x = px - minx
             local_y = (maxy - py)
             kind = "MoveTo" if idx == 0 else "LineTo"
@@ -440,10 +446,11 @@ class Page:
             p2 = (tip[0] - size * math.cos(ang + spread), tip[1] - size * math.sin(ang + spread))
             self.line([p1, tip, p2], weight=0.0104)
         elif kind == "triangle":
-            spread = math.radians(20)
+            spread = math.radians(GEN_SPREAD)
             p1 = (tip[0] - size * math.cos(ang - spread), tip[1] - size * math.sin(ang - spread))
             p2 = (tip[0] - size * math.cos(ang + spread), tip[1] - size * math.sin(ang + spread))
-            self.polygon([tip, p1, p2], fill="#FFFFFF")
+            # контур замыкается по основанию: иначе в Visio у треугольника нет основания
+            self.polygon([tip, p1, p2, tip], fill="#FFFFFF")
 
     def diamond(self, at: tuple[float, float], towards: tuple[float, float], *, filled: bool = True,
                 size: float = 0.20) -> None:
@@ -515,12 +522,24 @@ class Page:
             self.links.append((name[0], name[1], list(points)))
         dash = kind in ("dep", "real")
         _ = kind
-        self.line(points, dash=dash)
-        if kind in ("assoc", "dep"):
+        # линия не должна проходить сквозь полую стрелку: у треугольников
+        # обобщения/реализации она обрывается у основания треугольника
+        head = {"gen": "triangle", "real": "triangle",
+                "assoc": "open", "dep": "open"}.get(kind)
+        draw_pts = list(points)
+        if head == "triangle":
+            tail, tip = points[-2], points[-1]
+            norm = math.hypot(tip[0] - tail[0], tip[1] - tail[1]) or 1.0
+            ux, uy = (tip[0] - tail[0]) / norm, (tip[1] - tail[1]) / norm
+            base = (tip[0] - ux * GEN_BASE, tip[1] - uy * GEN_BASE)
+            if norm <= GEN_BASE + 0.01:
+                draw_pts = points[:-1]          # отрезок короче стрелки — не рисуем
+            else:
+                draw_pts[-1] = base
+        self.line(draw_pts, dash=dash)
+        if head == "open":
             self.arrow_head(points[-1], points[-2], kind="open")
-        elif kind == "plain":
-            pass
-        elif kind in ("gen", "real"):
+        elif head == "triangle":
             self.arrow_head(points[-1], points[-2], kind="triangle")
         if kind in ("compose", "aggr"):
             # ромб композиции/агрегации целиком лежит у владельца, не «срезаясь» гранью

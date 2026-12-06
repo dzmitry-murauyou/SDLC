@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from vsdxkit import (  # noqa: E402
     FONT_BODY,
+    GEN_BASE,
     FONT_SMALL,
     Box,
     Page,
@@ -321,15 +322,24 @@ def class_diagram() -> Page:
         """Обобщение по шаблону UML: у каждого ребёнка свой ствол с треугольником
         в нижнюю грань родителя; перекладина проходит между рядами полосы."""
         parent = B(parent_tag)
-        top_child = min(B(c).y for c in children)
-        trunk_y = (parent.y + parent.h + top_child) / 2 if gap is None else parent.y + parent.h + gap
-        for i, child_tag in enumerate(children):
-            child = B(child_tag)
-            x_child = child.cx - spread
-            off = parent.cx + (i - (len(children) - 1) / 2) * 2 * spread * 1.6
-            pts = orthoroute._simplify([(x_child, child.y), (x_child, trunk_y),
-                                        (off, trunk_y), (off, parent.y + parent.h)])
-            draw(child_tag, parent_tag, pts, "gen")
+        childs = [B(c) for c in children]
+        top_child = min(c.y for c in childs)
+        base = parent.y + parent.h
+        # Перекладина не должна попадать ни на основание треугольника, ни на верх
+        # детских фигур: держим её в зазоре между рядами.
+        lo = base + GEN_BASE + 0.035
+        hi = top_child - 0.115
+        mid = (base + top_child) / 2
+        trunk_y = base + gap if gap is not None else min(max(mid, lo), hi) if hi > lo else lo
+        # Обобщение по UML: один полый треугольник в нижнюю грань родителя,
+        # от него общий ствол, перекладина и прямые вертикали к детям — без ступенек.
+        page.draw_link([(parent.cx, trunk_y), (parent.cx, base)], kind="gen",
+                       name=(parent_tag, "trunk"))
+        page.line([(min(c.cx for c in childs), trunk_y),
+                   (max(c.cx for c in childs), trunk_y)], weight=0.0104)
+        for child_tag, child in zip(children, childs):
+            page.draw_link([(child.cx, trunk_y), (child.cx, child.y)], kind="plain",
+                           name=(child_tag, parent_tag))
 
     def lane_top(a_tag: str, a_off: float, b_tag: str, b_off: float, kind: str, **kw) -> None:
         """Связь по дорожке над блоками полосы (в обход промежуточных фигур)."""
@@ -399,8 +409,6 @@ def draw_generalizations(page: Page, parent: Box, children: list[Box], y_trunk: 
     for child in children:
         page.draw_link([(child.cx, y_trunk), (child.cx, child.y)], kind="gen",
                        name=("trunk", "child"))
-        # закрашиваем общий отрезок ствола только один раз
-        page.line([(child.cx, y_trunk), (child.cx, child.y)])
 
 
 def parent_tag(page: Page, box: Box) -> str:
