@@ -27,7 +27,7 @@ from vsdxkit import (  # noqa: E402
     uml_class,
     uml_class_height,
 )
-from vsdxpkg import write_svg, write_vsdx  # noqa: E402
+from vsdxpkg import TEMPLATE_DEPLOYMENT, write_svg, write_vsdx  # noqa: E402
 import orthoroute  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -447,9 +447,22 @@ def main() -> None:
 
     page = deployment_diagram()
     report(page)
-    write_vsdx(OUT / "Диаграмма развертывания.vsdx", "Guardian 1.0 — диаграмма развёртывания", [page])
+    write_vsdx(OUT / "Диаграмма развертывания.vsdx", "Guardian 1.0 — диаграмма развёртывания", [page],
+               template=TEMPLATE_DEPLOYMENT)
     write_svg(OUT / "Диаграмма развертывания.svg", page)
     print("deployment diagram written")
+
+    # пакеты .vsdx проверяем теми же условиями, что и Visio
+    import vsdxcheck
+    bad = 0
+    for path in sorted(OUT.glob("*.vsdx")):
+        problems = vsdxcheck.check(path)
+        if problems:
+            bad += len(problems)
+            print(f"  ВНИМАНИЕ: {path.name} — пакет не откроется в Visio:")
+            for problem in problems[:20]:
+                print("   ", problem)
+    print("  пакеты .vsdx: " + ("без замечаний" if not bad else f"{bad} замечаний"))
 
 
 

@@ -140,7 +140,7 @@ class Page:
         return (
             "<?xml version='1.0' encoding='utf-8' ?>\n"
             f"<PageContents xmlns='{VISIO_NS}' xmlns:r='{REL_NS}' xml:space='preserve'>"
-            f"<Shapes>{self.shapes_xml()}</Shapes></PageContents>"
+            f"<Shapes>{self.shapes_xml()}</Shapes><Connects/></PageContents>"
         )
 
     def svg_document(self) -> str:
@@ -199,6 +199,11 @@ class Page:
             f"<Cell N='FillBkgnd' V='{fill or '#FFFFFF'}'/>",
             f"<Cell N='FillPattern' V='{1 if fill else 0}'/>",
             f"<Cell N='Rounding' V='{radius:.4f}'/>",
+            "<Cell N='LineGradientEnabled' V='0'/>",
+            "<Cell N='FillGradientEnabled' V='0'/>",
+            "<Cell N='RotateGradientWithShape' V='0'/>",
+            "<Cell N='UseGroupGradient' V='0'/>",
+            "<Cell N='ObjType' V='1'/>",
         ]
         character = (
             "<Section N='Character'><Row IX='0'>"
@@ -216,11 +221,12 @@ class Page:
             "<Cell N='SpLine' V='-1.2'/>"
             "</Row></Section>"
         )
-        cells.append(character)
-        cells.append(paragraph)
+        # ВАЖНО: по схеме Visio все Cell идут до Section, иначе файл не открывается
         cells.append(f"<Cell N='VerticalAlign' V='{vert}'/>")
         if indent:
             cells.append(f"<Cell N='LeftMargin' V='{indent:.4f}'/>")
+        cells.append(character)
+        cells.append(paragraph)
         geometry = (
             "<Section N='Geometry' IX='0'><Cell N='NoFill' V='0'/><Cell N='NoLine' V='0'/>"
             "<Cell N='NoShow' V='0'/><Cell N='NoSnap' V='0'/><Cell N='NoQuickDrag' V='0'/>"
@@ -338,6 +344,11 @@ class Page:
             f"<Cell N='LineColor' V='{line or '#000000'}'/>",
             f"<Cell N='LinePattern' V='{0 if line is None else (2 if dash else 1)}'/>",
             f"<Cell N='FillPattern' V='{1 if fill else 0}'/>",
+            "<Cell N='LineGradientEnabled' V='0'/>",
+            "<Cell N='FillGradientEnabled' V='0'/>",
+            "<Cell N='RotateGradientWithShape' V='0'/>",
+            "<Cell N='UseGroupGradient' V='0'/>",
+            "<Cell N='ObjType' V='1'/>",
         ]
         if fill:
             cells.append(f"<Cell N='FillForegnd' V='{fill}'/>")
