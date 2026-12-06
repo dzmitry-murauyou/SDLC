@@ -47,7 +47,9 @@ informed: Преподаватель, команда Guardian
 | `security` | `CryptoProvider` (интерфейс), `JceCryptoProvider`, `Fido2Authenticator` (интерфейс), `UsbFido2Authenticator`, `MasterPasswordVerifier` | Единственная точка вызова криптобиблиотеки (ADR-0002); параметры задаются реализацией, а не интерфейсом. |
 | `infrastructure` | `WindowsSessionListener`, `VaultRepository`, `FileVaultRepository`, `BackupCodec`, `ClipboardGuard`, `BrowserAutofillAdapter` | Платформенные и файловые адаптеры, реализующие порты `application`/`domain`. |
 
-Ключевые связи: `Vault 1 — * VaultRecord` (композиция), `WalletRecord`/`Note` — специализации `VaultRecord`, `VaultService` зависит от `VaultRepository` и `CryptoProvider` (инверсия через интерфейс), `FileVaultRepository` реализует `VaultRepository`, `JceCryptoProvider` реализует `CryptoProvider`, `Vault` содержит `VaultState` (перечисление из шести значений), `AutofillService` использует `Origin` для проверки источника.
+Ключевые связи: `Vault 1 — 0..* VaultRecord` (композиция, ромб у `Vault`), `WalletRecord`/`Note` — специализации `VaultRecord` (два треугольника в нижнюю грань родителя), `Vault 1 — 1 VaultState` (перечисление из шести значений), `VaultRecord 0..* — 1 Category` и `Category 0..* — 0..1 TotpSecret`, `TotpService → TotpSecret` (метка `code()`), `VaultService` зависит от `VaultRepository` и `CryptoProvider` (инверсия через интерфейс), `FileVaultRepository` реализует `VaultRepository`, `JceCryptoProvider` реализует `CryptoProvider`, `VaultViewModel` вызывает `VaultService` и `MasterPasswordVerifier`, `Fido2Authenticator` вызывается для второго фактора (метка `assertion`), `WindowsSessionListener` закрывает хранилище вызовом `VaultService.lock()`.
+
+Чтобы лист A3 оставался читаемым, на диаграмме нет типов-значений `Origin`, `Secret`, `RecordId`, `RecordKind`, `RecordView` и класса `TotpGenerator`: они упомянуты в §3.8 SDD, но не влияют на правила слоёв. Все связи трассируются ортогонально и не пересекаются; подписи кратности стоят у своих концов связи.
 
 ### 2. Диаграмма компонентов — `DES-STAT-CMP-001`
 

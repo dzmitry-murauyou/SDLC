@@ -213,7 +213,8 @@ def _route_once(
             if existing:
                 hits = _crossings(p, q, existing)
                 if hits:
-                    ng += 0.12 * hits
+                    # штраф за пересечение уже проложенной связи (настраивается маршрутом)
+                    ng += (cross_cost if cross_cost > 0 else 0.12) * hits
                 ng += OVERLAP_COST * _overlaps(p, q, existing)
             key = (nx, ny, code)
             if ng + 1e-9 < best.get(key, math.inf):
@@ -326,6 +327,21 @@ def audit(page, *, ignore: tuple[str, ...] = ()) -> list[str]:
             for rect in page.obstacles:
                 if hits(p, q, rect, shrink=0.0):
                     problems.append(f"{name_a}->{name_b}: пересекает подпись/примечание")
+    # концы связей должны лежать на гранях своих фигур: иначе стрелка «повисает» в воздухе
+    by_tag = {name: (box.x, box.y, box.w, box.h) for name, box in page.nodes.items()}
+    for name_a, name_b, points in page.links:
+        for tag, point, where in ((name_a, points[0], "начало"), (name_b, points[-1], "конец")):
+            box = by_tag.get(tag)
+            if box is None:
+                continue
+            x, y, w, h = box
+            on_face = (abs(point[0] - x) < 0.02 or abs(point[0] - (x + w)) < 0.02) and \
+                      (y - 0.02 <= point[1] <= y + h + 0.02) or \
+                      (abs(point[1] - y) < 0.02 or abs(point[1] - (y + h)) < 0.02) and \
+                      (x - 0.02 <= point[0] <= x + w + 0.02)
+            if not on_face:
+                problems.append(f"{name_a}->{name_b}: {where} связи не на грани фигуры {tag}")
+
     # короткие «зазубрины» и наложения участков — дефекты формы
     for name_a, name_b, points in page.links:
         for i in range(len(points) - 1):

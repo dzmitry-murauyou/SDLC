@@ -27,8 +27,8 @@ SVG_FONT = "DejaVu Sans"
 PT = 1.0 / 72.0
 
 FONT_NAME = 0.1969      # 14 пт — имя класса
-FONT_BODY = 0.1320      # 9.5 пт — атрибуты, операции, метки
-FONT_SMALL = 0.1150     # 8.3 пт — стереотипы, примечания
+FONT_BODY = 0.1120      # 8.1 пт — атрибуты, операции, метки
+FONT_SMALL = 0.1060     # 7.6 пт — стереотипы, примечания
 
 
 def esc(text: str) -> str:
@@ -36,8 +36,8 @@ def esc(text: str) -> str:
 
 
 def text_width(text: str, size: float) -> float:
-    """Оценка ширины строки в дюймах (моноширинная аппроксимация 0.52 em)."""
-    return len(text) * size * 0.52
+    """Оценка ширины строки в дюймах (средняя ширина глифа DejaVu Sans ≈ 0.545 em)."""
+    return len(text) * size * 0.545
 
 
 def wrap_text(text: str, width: float, size: float) -> list[str]:
@@ -117,6 +117,7 @@ class Page:
         self.links: list[tuple[str, str, list[tuple[float, float]]]] = []
         # рамки подписей кратности — не препятствия, а объект контроля
         self.label_boxes: list[Box] = []
+        self.label_texts: list[str] = []
         # горизонтальные полосы между ярлыками пакетов: (x0, x1, y_ярлыка)
         self.band_tops: list[tuple[float, float, float]] = []
 
@@ -500,28 +501,50 @@ class Page:
             pass
         elif kind in ("gen", "real"):
             self.arrow_head(points[-1], points[-2], kind="triangle")
-        if kind == "compose":
-            self.diamond(points[0], points[1], filled=True)
-        if kind == "aggr":
-            self.diamond(points[0], points[1], filled=False)
+        if kind in ("compose", "aggr"):
+            # ромб композиции/агрегации целиком лежит у владельца, не «срезаясь» гранью
+            p0, p1 = points[0], points[1]
+            norm = math.hypot(p1[0] - p0[0], p1[1] - p0[1]) or 1.0
+            ux, uy = (p1[0] - p0[0]) / norm, (p1[1] - p0[1]) / norm
+            self.diamond((p0[0] + ux * 0.10, p0[1] + uy * 0.10), p1,
+                         filled=(kind == "compose"))
 
-        def mult_point(pt: tuple[float, float], toward: tuple[float, float]) -> tuple[float, float]:
-            # подпись кратности — рядом с точкой подключения, со стороны от линии
+        def mult_point(pt: tuple[float, float], toward: tuple[float, float], second: bool
+                       ) -> tuple[float, float, float, float]:
+            """Позиция подписи кратности: (x, y, кегль, ширина).
+
+            Подпись стоит у своего конца связи, отступя от грани фигуры. На коротком
+            зазоре две подписи ставятся одна над линией, другая под ней — посередине
+            зазора, чтобы не наезжать ни на фигуры, ни друг на друга.
+            """
             dx, dy = toward[0] - pt[0], toward[1] - pt[1]
-            norm = math.hypot(dx, dy) or 1.0
-            ux, uy = dx / norm, dy / norm
-            if abs(ux) > abs(uy):      # горизонтальный участок: подпись над линией
-                return (pt[0] + ux * 0.22, pt[1] - 0.10)
-            return (pt[0] + 0.13, pt[1] + uy * 0.22)
+            if abs(dx) >= abs(dy):                     # горизонтальный участок
+                length = abs(dx)
+                if length < 1.20:                      # тесный зазор: над/под линией
+                    # подложка подписи не должна «резать» саму линию
+                    return (pt[0] + dx * 0.5,
+                            pt[1] - 0.150 if not second else pt[1] + 0.150,
+                            FONT_SMALL, 0.42)
+                step = min(0.30, length * 0.22)
+                return (pt[0] + (step if dx > 0 else -step), pt[1] - 0.155,
+                        FONT_SMALL, 0.42)
+            length = abs(dy)                           # вертикальный участок
+            if length < 1.20:                          # тесный зазор: по бокам линии
+                # 1/4 и 3/4 длины: подписи не ложатся на границы полос
+                return (pt[0] - 0.30 if not second else pt[0] + 0.30,
+                        pt[1] + dy * (0.20 if not second else 0.74), FONT_SMALL, 0.42)
+            step = min(0.30, length * 0.22)
+            return (pt[0] + 0.26, pt[1] + (step if dy > 0 else -step), FONT_SMALL, 0.42)
 
         if mult_a:
-            p = mult_point(points[0], points[1])
-            box = self.label(p[0], p[1], mult_a, size=FONT_SMALL, w=0.55)
-            self.label_boxes.append(box)
+            x, y, size, width = mult_point(points[0], points[1], second=False)
+            self.label_boxes.append(self.label(x, y, mult_a, size=size, w=width))
+            self.label_texts.append(mult_a)
         if mult_b:
-            p = mult_point(points[-1], points[-2])
-            box = self.label(p[0], p[1], mult_b, size=FONT_SMALL, w=0.55)
-            self.label_boxes.append(box)
+            x, y, size, width = mult_point(points[-1], points[-2], second=True)
+            self.label_boxes.append(self.label(x, y, mult_b, size=size, w=width))
+            self.label_texts.append(mult_b)
+
         if label:
             if label_pos is None:
                 # подпись — на середине самого длинного участка, чуть выше линии
@@ -561,10 +584,10 @@ def _class_parts(name: str, w: float, stereotype: str | None, attrs, ops, values
         blocks.append(("values", list(values), text_height(len(values), font_body) + 0.12))
     else:
         if attrs:
-            wrapped = [lb for a in attrs for lb in wrap_text(a, w, font_body)]
+            wrapped = [lb for a in attrs for lb in wrap_text(a, w - 0.12, font_body)]
             blocks.append(("attrs", wrapped, text_height(len(wrapped), font_body) + 0.12))
         if ops:
-            wrapped = [lb for o in ops for lb in wrap_text(o, w, font_body)]
+            wrapped = [lb for o in ops for lb in wrap_text(o, w - 0.12, font_body)]
             blocks.append(("ops", wrapped, text_height(len(wrapped), font_body) + 0.12))
     total = name_h + sum(b[2] for b in blocks)
     return name_size, name_h, blocks, total

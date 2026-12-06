@@ -38,13 +38,13 @@ A3_W, A3_H = 16.5354, 11.6929
 # =============================================================== вёрстка классов
 FRAME_X = 0.32
 FRAME_W = 15.87
-COL_W = 1.86
-COL_GAP = 0.30
+COL_W = 1.78
+COL_GAP = 0.52
 COL_X0 = 0.60
 TAB_H = 0.23
 BAND_PAD_TOP = 0.05
 BAND_PAD_BOT = 0.05
-BAND_GAP = 0.26
+BAND_GAP = 0.22
 
 BIG = 1e6
 AC_EPS = 1e-4  # «до края»: перегрузка Box координат не требуется
@@ -110,12 +110,14 @@ def note(page: Page, x: float, y: float, w: float, text: str) -> Box:
     return box
 
 
-def cl(col: int, name: str, attrs=None, ops=None, values=None, stereotype=None) -> dict:
-    return dict(col=col, name=name, attrs=attrs or [], ops=ops or [], values=values,
+def cl(col: int, row: int, name: str, attrs=None, ops=None, values=None,
+       stereotype=None) -> dict:
+    return dict(col=col, row=row, name=name, attrs=attrs or [], ops=ops or [], values=values,
                 stereotype=stereotype)
 
 
 BAND_RECTS: list[tuple[float, float, float, float]] = []
+TABS: list[tuple[float, float, float, float]] = []
 
 
 def lay_out_bands(page: Page, bands: list[tuple[str, list[dict]]], y_start: float,
@@ -154,283 +156,247 @@ def lay_out_bands(page: Page, bands: list[tuple[str, list[dict]]], y_start: floa
     return result
 
 
+BANDS: list[tuple[str, list[dict]]] = [
+    ("ui — представление", [
+        cl(0, 0, "MainWindow",
+           ["- owner: VaultViewModel", "- state: WindowState"],
+           ["+ onUnlockRequested()", "+ onLockRequested()", "+ render(v: View)"]),
+        cl(1, 0, "VaultViewModel",
+           ["- records: List<…>", "- selected: RecordView"],
+           ["+ unlock(pwd: char[])", "+ lock(): void", "+ reveal(id): Secret"]),
+    ]),
+    ("application — сервисы приложения", [
+        cl(0, 0, "VaultService",
+           ["- vault: Vault", "- repo: VaultRepository"],
+           ["+ unlock(pwd, a)", "+ lock(): void"]),
+        cl(1, 0, "RecordService",
+           ["- vault: Vault", "- audit: AuditLog"],
+           ["+ create(d): RecordId", "+ find(q)"]),
+        cl(2, 0, "PasswordGenerator",
+           ["- random: SecureRandom"], ["+ generate(cfg): String"]),
+        cl(3, 0, "TotpService",
+           ["- clock: Clock"], ["+ code(s): String", "+ left(): int"]),
+        cl(4, 0, "BackupService",
+           ["- codec: BackupCodec"], ["+ export(p)", "+ restore(p)"]),
+        cl(5, 0, "AutofillService",
+           ["- adapter: AutofillPort"], ["+ fill(id, o): void"]),
+    ]),
+    # колонки домена: перечисление состояния и специализации стоят прямо под
+    # владельцем, поэтому связи идут короткими вертикалями и горизонталями
+    ("domain — модель предметной области", [
+        cl(0, 0, "Vault", ["- id: UUID"],
+           ["+ add(r: VaultRecord)", "+ search(q): List<…>"]),
+        cl(1, 0, "VaultRecord",
+           ["# id: RecordId", "# title: String"],
+           ["+ masked(): RecordView", "+ reveal(): Secret"]),
+        cl(2, 0, "Category", ["- name: String"], ["+ rename(n: String): void"]),
+        cl(3, 0, "TotpSecret", ["- secret: Secret", "- period: int"],
+           ["+ code(at: Instant): String"]),
+        cl(0, 1, "VaultState", stereotype="enumeration",
+           values=["NotCreated", "SetupPending", "Locked", "Authenticating", "Unlocked",
+                   "Locking"]),
+        cl(1, 1, "WalletRecord", ["- network: String", "- secret: Secret"],
+           ["+ revealSecret(): Secret"]),
+        cl(2, 1, "Note", ["- text: Secret"], ["+ masked(): RecordView"]),
+    ]),
+    ("security — криптография и аутентификация", [
+        cl(0, 0, "CryptoProvider", stereotype="interface",
+           ops=["+ encrypt(p, k): byte[]", "+ decrypt(c, k): byte[]"]),
+        cl(1, 0, "JceCryptoProvider", ["- transformation: String"],
+           ["+ encrypt(…): byte[]", "+ decrypt(…): byte[]"]),
+        cl(2, 0, "MasterPasswordVerifier", ["- crypto: CryptoProvider"],
+           ["+ verify(pwd)", "+ enroll(pwd)"]),
+        cl(4, 0, "Fido2Authenticator", stereotype="interface",
+           ops=["+ requestAssertion(ch)"]),
+        cl(5, 0, "UsbFido2Authenticator", ["- device: HidDevice"],
+           ["+ requestAssertion(ch)"]),
+    ]),
+    ("infrastructure — хранение и интеграция", [
+        cl(1, 0, "VaultRepository", stereotype="interface",
+           ops=["+ load()", "+ save(s)"]),
+        cl(2, 0, "FileVaultRepository", ["- path: Path"], ["+ load()", "+ save(s)"]),
+        cl(0, 0, "WindowsSessionListener", ["- handler: LockHandler"],
+           ["+ start(): void", "+ onSessionLock(e)"]),
+        cl(3, 0, "ClipboardGuard", ["- ttl: Duration"],
+           ["+ copy(s)", "+ clear(): void"]),
+        cl(4, 0, "BrowserAutofillAdapter", ["- browser: String"], ["+ send(f): void"]),
+        cl(5, 0, "BackupCodec", ["- crypto: CryptoProvider"],
+           ["+ encode(v, pwd)", "+ validate(b)"]),
+    ]),
+]
+
+HEAD_H = 0.22
+LANE_H = {0: 0.12, 1: 0.30, 2: 0.22, 3: 0.26, 4: 0.24}
+ROW_GAP = 0.26
+
+
 def class_diagram() -> Page:
     """Диаграмма классов Guardian 1.0.
 
-    Вёрстка: пять полос-пакетов; заголовок пакета — полосой внутри рамки, поэтому
-    межпакетные зазоры остаются полностью свободными для ортогональной трассировки.
-    Горизонтальные участки связей идут по «дорожкам» между блоками и заголовком
-    пакета, вертикальные — по коридорам между колонками и по краям листа.
+    Полосы-пакеты идут сверху вниз по направлению зависимостей. Колонки выбраны так,
+    чтобы сервис, его порт и адаптер стояли друг под другом: тогда связи — короткие
+    вертикали и горизонтали, а длинные маршруты остаются только у боковых коридоров.
+    Заголовок пакета — «ушко» в левом верхнем углу: кромка полосы свободна для связей.
     """
-    bands = [
-        ("ui — представление", [
-            cl(0, "MainWindow",
-               ["- owner: VaultViewModel", "- state: WindowState"],
-               ["+ onUnlockRequested()", "+ onLockRequested()", "+ render(v: View)"]),
-            cl(1, "VaultViewModel",
-               ["- records: List<…>"],
-               ["+ unlock(pwd: char[])", "+ lock(): void", "+ reveal(id): Secret"]),
-        ]),
-        ("application — сервисы приложения", [
-            cl(0, "VaultService",
-               ["- vault: Vault", "- state: VaultState", "- repo: VaultRepository"],
-               ["+ create(pwd: char[])", "+ unlock(pwd, a)", "+ lock(): void"]),
-            cl(1, "RecordService",
-               ["- vault: Vault", "- audit: AuditLog"],
-               ["+ create(d): RecordId", "+ update(id, d)", "+ find(q): List<Record>"]),
-            cl(2, "BackupService",
-               ["- codec: BackupCodec"],
-               ["+ export(p: Path)", "+ restore(p): Report"]),
-            cl(3, "AutofillService",
-               ["- adapter: AutofillPort"],
-               ["+ fill(id, o): void", "+ checkOrigin(a, b)"]),
-            cl(4, "TotpService",
-               ["- clock: Clock"],
-               ["+ code(s): String", "+ left(): int"]),
-            cl(5, "PasswordGenerator",
-               ["- random: SecureRandom"],
-               ["+ generate(cfg): String"]),
-        ]),
-        ("domain — модель предметной области", [
-            cl(0, "Vault",
-               ["- id: UUID"],
-               ["+ add(r: VaultRecord)", "+ remove(id): void", "+ search(q): List<…>"]),
-            cl(1, "VaultRecord",
-               ["# id: RecordId", "# title: String", "# login: String", "# source: Origin"],
-               ["+ masked(): RecordView", "+ reveal(): Secret"]),
-            cl(2, "WalletRecord",
-               ["- network: String", "- secret: Secret"],
-               ["+ revealSecret(): Secret", "+ clearSecret(): void"]),
-            cl(3, "Note",
-               ["- text: Secret"],
-               ["+ masked(): RecordView"]),
-            cl(4, "Category",
-               ["- name: String"],
-               ["+ rename(n: String): void"]),
-            cl(5, "TotpSecret",
-               ["- secret: Secret", "- digits: int", "- period: int"],
-               ["+ code(at: Instant): String"]),
-            cl(6, "VaultState", stereotype="enumeration",
-               values=["NotCreated", "SetupPending", "Locked", "Authenticating", "Unlocked",
-                       "Locking"]),
-        ]),
-        ("security — криптография и аутентификация", [
-            cl(0, "CryptoProvider", stereotype="interface",
-               ops=["+ encrypt(p, k): byte[]", "+ decrypt(c, k): byte[]",
-                    "+ deriveKey(p, s): SecretKey"]),
-            cl(1, "JceCryptoProvider",
-               ["- transformation: String", "- kdf: String"],
-               ["+ encrypt(...): byte[]", "+ decrypt(...): byte[]"]),
-            cl(2, "Fido2Authenticator", stereotype="interface",
-               ops=["+ requestAssertion(ch): …", "+ isRegistered(k): boolean"]),
-            cl(3, "UsbFido2Authenticator",
-               ["- device: HidDevice", "- timeout: Duration"],
-               ["+ requestAssertion(ch): …"]),
-            cl(4, "MasterPasswordVerifier",
-               ["- crypto: CryptoProvider"],
-               ["+ verify(pwd: char[]): bool", "+ enroll(pwd): Verifier"]),
-        ]),
-        ("infrastructure — хранение и интеграция", [
-            cl(0, "WindowsSessionListener",
-               ["- handler: LockHandler"],
-               ["+ start(): void", "+ onSessionLock(e): void"]),
-            cl(1, "VaultRepository", stereotype="interface",
-               ops=["+ load(): VaultSnapshot", "+ save(s): void"]),
-            cl(2, "FileVaultRepository",
-               ["- path: Path", "- crypto: CryptoProvider"],
-               ["+ load(): VaultSnapshot", "+ save(s): void"]),
-            cl(3, "BackupCodec",
-               ["- crypto: CryptoProvider"],
-               ["+ encode(v, pwd): byte[]", "+ validate(b): boolean"]),
-            cl(4, "BrowserAutofillAdapter",
-               ["- browser: String"],
-               ["+ send(f): void"]),
-            cl(5, "ClipboardGuard",
-               ["- ttl: Duration"],
-               ["+ copy(s: Secret): void", "+ clear(): void"]),
-        ]),
-    ]
-
     page = Page(A3_W, A3_H, "Диаграмма классов")
-    # полоса заголовка пакета + дорожка для связей над блоками
-    HEAD_H = 0.20
-    LANE_H = 0.26
-    LANE_H_BY_BAND = {2: 0.58, 0: 0.20, 1: 0.26, 3: 0.30, 4: 0.22}
-    heights = [
-        max(uml_class_height(c["name"], COL_W, stereotype=c["stereotype"], attrs=c["attrs"],
-                             ops=c["ops"], values=c["values"]) for c in items)
-        for _, items in bands
-    ]
+    tops: list[tuple[float, float, float]] = []
     y = 0.26
-    tops: list[tuple[float, float, float]] = []   # (верх рамки, верх блоков, дорожка)
-    for idx, (title, items) in enumerate(bands):
-        lane_h = LANE_H_BY_BAND.get(idx, LANE_H)
-        band_h = HEAD_H + lane_h + heights[idx] + 0.06
+    for idx, (title, items) in enumerate(BANDS):
+        rows = sorted({c["row"] for c in items})
+        row_h = {r: max(uml_class_height(c["name"], COL_W, stereotype=c["stereotype"],
+                                         attrs=c["attrs"], ops=c["ops"], values=c["values"])
+                        for c in items if c["row"] == r) for r in rows}
+        lane_h = LANE_H[idx]
+        body_h = sum(row_h.values()) + ROW_GAP * (len(rows) - 1)
+        band_h = HEAD_H + lane_h + body_h + 0.05
         page.rect(FRAME_X, y, FRAME_W, band_h, fill=None, line="#000000", weight=0.0104)
         label = f"«package» {title}"
-        page.rect(FRAME_X, y, FRAME_W, HEAD_H, fill="#FFFFFF", line=None)
-        page.rect(FRAME_X, y, FRAME_W, HEAD_H, fill=None, line=None, text=label, size=0.096,
-                  align="left", indent=0.14)
-        page.line([(FRAME_X, y + HEAD_H), (FRAME_X + FRAME_W, y + HEAD_H)], weight=0.0065)
-        box_top = y + HEAD_H + lane_h
-        lane = y + HEAD_H + lane_h / 2
+        tab_w = len(label) * 0.058 + 0.30
+        # «ушко» ставится с той стороны полосы, где нет вертикальных связей
+        tab_x = FRAME_X + FRAME_W - tab_w if idx == 2 else FRAME_X
+        page.rect(tab_x, y, tab_w, HEAD_H, fill="#FFFFFF", line="#000000", weight=0.0087)
+        page.rect(tab_x, y, tab_w, HEAD_H, fill=None, line=None, text=label, size=0.096)
+        TABS.append((tab_x, y, tab_w, HEAD_H))
+        row_top: dict[int, float] = {}
+        cursor = y + HEAD_H + lane_h
+        for r in rows:
+            row_top[r] = cursor
+            cursor += row_h[r] + ROW_GAP
         for c in items:
-            uml_class(page, c["name"], col_c(c["col"]), box_top, COL_W, c["name"],
+            uml_class(page, c["name"], col_c(c["col"]), row_top[c["row"]], COL_W, c["name"],
                       stereotype=c["stereotype"], attrs=c["attrs"], ops=c["ops"],
                       values=c["values"])
-        tops.append((y, box_top, lane))
+        tops.append((y, y + HEAD_H + lane_h, y + HEAD_H + lane_h * 0.5, band_h))
         y += band_h + BAND_GAP
     print(f"  нижняя граница диаграммы классов: {y - BAND_GAP:.2f} из {A3_H:.2f} дюйма")
 
-    (f_ui, y_ui, l_ui), (f_app, y_app, l_app), (f_dom, y_dom, l_dom), \
-        (f_sec, y_sec, l_sec), (f_inf, y_inf, l_inf) = tops
+    (f_ui, y_ui, l_ui, _h), (f_app, y_app, l_app, _h), (f_dom, y_dom, l_dom, _h), \
+        (f_sec, y_sec, l_sec, _h), (f_inf, y_inf, l_inf, _h) = tops
     n = page.nodes
-    page.obstacles = [(FRAME_X, f, FRAME_W, 0.0) for f, _b, _l in tops]  # сброс: пустые
-    page.obstacles = []
 
     def B(tag: str) -> Box:
         return n[tag]
 
-    note(page, col_x(2) + 0.10, y_ui, 5.95,
-         "Пакеты соответствуют модульной архитектуре ADR-0001: слой ui не обращается к domain\n"
-         "напрямую — только через сервисы application (DES-CMP-001). Все секретные поля\n"
-         "хранятся внутри домена как Secret и не индексируются (REQ-SEC-006).")
-    note(page, col_x(6) + 0.04, y_app, 2.01,
-         "Криптоалгоритмы\nи KDF — предмет\nADR-0002 (PoC).\nSecureRandom —\nисточник\nслучайности.")
-    note(page, col_x(5) + 0.10, y_sec + 0.02, 3.45,
-         "Адаптеры скрывают детали Windows,\nFIDO2 и браузера (REQ-PORT-001).\n"
-         "VaultService проверяет мастер-пароль\nчерез MasterPasswordVerifier и требует\n"
-         "assertion от Fido2Authenticator.")
+    # ---------------------------------------------------------------- примечания
+    page.obstacles = list(TABS)
+    note(page, col_x(4) + 0.10, y_ui, 5.50,
+         "Пакеты соответствуют модульной архитектуре ADR-0001: слой ui не обращается\n"
+         "к domain напрямую — только через сервисы application (DES-CMP-001).\n"
+         "Все секретные поля хранятся внутри домена как Secret (REQ-SEC-006).")
+    note(page, col_x(6) + 0.02, y_app, 1.68,
+         "Криптоалгоритмы и KDF —\nпредмет ADR-0002 (PoC).")
+    note(page, col_x(3) + 0.02, y_sec, 1.94,
+         "Адаптеры скрывают\nдетали Windows, FIDO2\nи браузера (REQ-PORT-001).\n"
+         "Мастер-пароль проверяет\nMasterPasswordVerifier,\n"
+         "второй фактор — assertion.")
 
-    # ---------------------------------------------------------- коридоры
+    # ---------------------------------------------------------------- трассировка
     def col_gap(c: int) -> float:
-        """Ось коридора сразу справа от колонки c."""
+        """Ось коридора справа от колонки c."""
         return col_x(c) + COL_W + COL_GAP / 2
 
-    CORR_L = 0.32                 # боковые коридоры слева от пакетов
-    CORR_L2 = 0.20
-    CORR_L3 = 0.09
-    CORR_R = FRAME_X + FRAME_W + 0.22
+    def face(box: Box, side: str, offset: float) -> tuple[float, float]:
+        if side == "left":
+            return (box.x, box.cy + offset)
+        if side == "right":
+            return (box.x + box.w, box.cy + offset)
+        if side == "top":
+            return (box.cx + offset, box.y)
+        return (box.cx + offset, box.y + box.h)
 
-    def side_point(box: Box, side: str, offset: float) -> tuple[float, float]:
-        if side in ("left", "right"):
-            return (box.x if side == "left" else box.x + box.w, box.y + offset)
-        return (box.x + offset, box.y + box.h if side == "bottom" else box.y)
+    obstacles = [(b.x - 0.03, b.y - 0.03, b.w + 0.06, b.h + 0.06) for b in n.values()] \
+        + list(page.obstacles)
+    drawn: list[list[tuple[float, float]]] = []
 
-    def route(start, s_side, end, e_side, *, corridor, lane=None):
-        """Маршрут «через коридор»: отвод по нормали, вертикаль по коридору, вход в цель.
-
-        corridor — ось вертикального участка (боковой коридор листа или межколоночный),
-        lane — ось горизонтального участка, по которой идёт подход к цели.
-        """
-        stub = 0.12
-        sx, sy = start
-        ex, ey = end
-        pts = [start, (sx, sy)]
-        # отвод по нормали
-        if s_side == "bottom":
-            sy += stub
-        elif s_side == "top":
-            sy -= stub
-        elif s_side == "left":
-            sx -= stub
-        else:
-            sx += stub
-        pts.append((sx, sy))
-        # горизонтальный подход к коридору, вертикаль по коридору, выход к дорожке
-        if corridor is not None and abs(sx - corridor) > AC_EPS:
-            pts.append((corridor, sy)); sx = corridor
-        lane_y = ey if lane is None else lane
-        if abs(sy - lane_y) > AC_EPS:
-            pts.append((sx, lane_y)); sy = lane_y
-        if abs(sx - ex) > AC_EPS:
-            pts.append((ex, sy)); sx = ex
-        if abs(sy - ey) > AC_EPS:
-            pts.append((sx, ey)); sy = ey
-        pts.append(end)
-        return orthoroute._simplify(pts)
-
-    def route_lane(start, s_side, end, e_side, lane_y):
-        """Маршрут «по дорожке»: обе точки на одной стороне полосы (top→top, bottom→bottom)."""
-        stub = 0.0
-        sx, sy = start
-        ex, ey = end
-        pts = [start]
-        if s_side == "bottom":
-            sy += stub
-        elif s_side == "top":
-            sy -= stub
-        elif s_side == "left":
-            sx -= stub
-        else:
-            sx += stub
-        pts.append((sx, sy))
-        pts.append((sx, lane_y))
-        pts.append((ex, lane_y))
-        pts.append((ex, ey))
-        pts.append(end)
-        return orthoroute._simplify(pts)
-
-    def link(a_tag, a_side, a_off, b_tag, b_side, b_off, kind, corridor, lane=None, **kw):
-        a, b = B(a_tag), B(b_tag)
-        pts = route(side_point(a, a_side, a_off), a_side,
-                    side_point(b, b_side, b_off), b_side, corridor=corridor, lane=lane)
+    def draw(a_tag: str, b_tag: str, pts: list[tuple[float, float]], kind: str, **kw) -> None:
         page.draw_link(pts, kind=kind, name=(a_tag, b_tag), **kw)
+        drawn.append(pts)
 
-    def link_lane(a_tag, a_off, b_tag, b_off, lane_y, kind="assoc", **kw):
-        """Связь по дорожке полосы (обе точки — на верхней грани блоков)."""
+    def horiz(a_tag: str, b_tag: str, kind: str, *, dy: float = 0.20, **kw) -> None:
+        """Горизонтальная связь между соседними блоками — на высоте заголовка."""
         a, b = B(a_tag), B(b_tag)
-        pts = route_lane(side_point(a, "top", a_off), "top", side_point(b, "top", b_off),
-                         "top", lane_y)
-        page.draw_link(pts, kind=kind, name=(a_tag, b_tag), **kw)
+        ya, yb = a.y + dy, b.y + dy
+        a_is_left = a.x < b.x
+        pa = (a.x + a.w, ya) if a_is_left else (a.x, ya)
+        pb = (b.x, yb) if a_is_left else (b.x + b.w, yb)
+        draw(a_tag, b_tag, [pa, pb] if abs(ya - yb) < 1e-6 else
+             [pa, ((pa[0] + pb[0]) / 2, ya), ((pa[0] + pb[0]) / 2, yb), pb], kind, **kw)
 
-    # ---------------------------------------------------------- связи
-    # ui
-    link("MainWindow", "right", 0.62, "VaultViewModel", "left", 0.62, "assoc",
-         col_gap(0), mult_a="1", mult_b="1")
+    def vert(a_tag: str, b_tag: str, kind: str, *, dx: float = 0.0, **kw) -> None:
+        """Вертикальная связь между блоками одной колонки."""
+        draw(a_tag, b_tag, [face(B(a_tag), "bottom", dx), face(B(b_tag), "top", dx)], kind, **kw)
 
-    # application → domain (межпакетный зазор свободен: дорожка не нужна)
-    link("VaultService", "bottom", 1.00, "Vault", "top", 1.00, "assoc", None,
-         mult_a="1", mult_b="1")
-    link("RecordService", "bottom", 0.50, "VaultRecord", "top", 0.50, "dep", None)
+    def gen(parent_tag: str, children: list[str], gap: float | None = None,
+            spread: float = 0.30) -> None:
+        """Обобщение по шаблону UML: у каждого ребёнка свой ствол с треугольником
+        в нижнюю грань родителя; перекладина проходит между рядами полосы."""
+        parent = B(parent_tag)
+        top_child = min(B(c).y for c in children)
+        trunk_y = (parent.y + parent.h + top_child) / 2 if gap is None else parent.y + parent.h + gap
+        for i, child_tag in enumerate(children):
+            child = B(child_tag)
+            x_child = child.cx - spread
+            off = parent.cx + (i - (len(children) - 1) / 2) * 2 * spread * 1.6
+            pts = orthoroute._simplify([(x_child, child.y), (x_child, trunk_y),
+                                        (off, trunk_y), (off, parent.y + parent.h)])
+            draw(child_tag, parent_tag, pts, "gen")
 
-    # domain: композиция и специализации
-    link("Vault", "right", 0.72, "VaultRecord", "left", 0.72, "compose",
-         col_gap(0), mult_a="1", mult_b="0..*")
-    draw_generalizations(page, B("VaultRecord"), [B("WalletRecord"), B("Note")], l_dom - 0.20)
+    def lane_top(a_tag: str, a_off: float, b_tag: str, b_off: float, kind: str, **kw) -> None:
+        """Связь по дорожке над блоками полосы (в обход промежуточных фигур)."""
+        p, q = face(B(a_tag), "top", a_off), face(B(b_tag), "top", b_off)
+        band_lane = min(B(a_tag).y, B(b_tag).y) - 0.10
+        draw(a_tag, b_tag, orthoroute._simplify([p, (p[0], band_lane),
+                                                 (q[0], band_lane), q]), kind, **kw)
 
-    link_lane("VaultRecord", 0.50, "Category", 0.35, l_dom + 0.22, mult_a="0..*", mult_b="1")
-    link_lane("VaultRecord", 0.28, "TotpSecret", 0.55, l_dom + 0.08, mult_a="0..*", mult_b="0..1")
-    link_lane("Vault", 0.55, "VaultState", 0.55, l_dom - 0.06, mult_a="1", mult_b="1")
+    def routed(a_tag: str, a_side: str, a_off: float, b_tag: str, b_side: str, b_off: float,
+               kind: str, **kw) -> None:
+        """Длинная связь через боковой коридор листа."""
+        pts = orthoroute.route(face(B(a_tag), a_side, a_off), a_side,
+                               face(B(b_tag), b_side, b_off), b_side, obstacles,
+                               x_lanes=tuple([0.18, 0.24, 4.94] + [col_gap(i) for i in range(6)]
+                                             + [FRAME_X + FRAME_W + 0.20]),
+                               y_lanes=tuple([l_ui, l_app, l_dom, l_sec, l_inf]
+                                             + [f + 0.09 for f in (f_app, f_dom, f_sec, f_inf)]),
+                               existing=drawn, cross_cost=25.0)
+        draw(a_tag, b_tag, pts, kind, **kw)
 
-    # application → security: левый коридор, чтобы не пересекать домен
-    link("VaultService", "right", 0.40, "CryptoProvider", "right", 0.55, "dep", col_gap(0),
-         lane=l_sec)
-    link("VaultService", "right", 1.10, "Fido2Authenticator", "right", 0.60, "dep",
-         col_gap(0) + 0.08, lane=l_sec, label="assertion",
-         label_pos=(1.30, f_sec - 0.13))
+    # ---------------------------------------------------------------- связи
+    # ui: представление — модель представления; затем вход в сервис хранилища
+    horiz("MainWindow", "VaultViewModel", "assoc", dy=0.26, mult_a="1", mult_b="1")
+    routed("VaultViewModel", "bottom", 0.30, "VaultService", "top", 0.60, "dep")
 
-    # реализации интерфейсов
-    link("CryptoProvider", "right", 0.66, "JceCryptoProvider", "left", 0.66, "real",
-         col_gap(0))
-    link("Fido2Authenticator", "right", 0.66, "UsbFido2Authenticator", "left", 0.66, "real",
-         col_gap(2))
-    link("VaultRepository", "right", 0.50, "FileVaultRepository", "left", 0.50, "real",
-         col_gap(1))
+    # application → domain
+    vert("VaultService", "Vault", "assoc", dx=-0.10, mult_a="1", mult_b="1")
+    vert("RecordService", "VaultRecord", "dep", dx=0.10)
+    vert("TotpService", "TotpSecret", "dep", dx=0.22, label="code()",
+         label_pos=(B("TotpSecret").cx + 0.22 + 0.34, f_dom - 0.14))
 
-    # infrastructure → application: правый коридор листа
-    # обратная связь: сначала поднимаемся в свою полосу, затем идём по её дорожке
-    link("WindowsSessionListener", "left", 0.55, "VaultService", "bottom", 1.05, "assoc",
-         CORR_L3)
+    # domain: перечисление, композиция, ассоциации и специализации
+    vert("Vault", "VaultState", "assoc", dx=0.10, mult_a="1", mult_b="1")
+    horiz("Vault", "VaultRecord", "compose", dy=0.60, mult_a="1", mult_b="0..*")
+    horiz("VaultRecord", "Category", "assoc", dy=0.24, mult_a="0..*", mult_b="1")
+    horiz("Category", "TotpSecret", "assoc", dy=0.62, mult_a="0..*", mult_b="0..1")
+    gen("VaultRecord", ["WalletRecord", "Note"], spread=0.34)
 
-    # прямые зависимости между полосами
-    link("BackupService", "bottom", 0.55, "BackupCodec", "top", 0.40, "dep", col_gap(2))
-    link("AutofillService", "bottom", 0.55, "BrowserAutofillAdapter", "top", 0.40, "dep",
-         col_gap(3))
-    link("TotpService", "bottom", 0.55, "TotpSecret", "top", 0.62, "dep", col_gap(4),
-         label="code()", label_pos=(col_gap(4) + 0.30, l_dom + 0.26))
-    link("JceCryptoProvider", "bottom", 0.60, "FileVaultRepository", "top", 0.62, "dep",
-         col_gap(1))
+    # security: реализации портов
+    horiz("CryptoProvider", "JceCryptoProvider", "real", dy=0.24)
+    horiz("Fido2Authenticator", "UsbFido2Authenticator", "real", dy=0.24)
+    horiz("VaultRepository", "FileVaultRepository", "real", dy=0.24)
+
+    # application → порты security: боковые коридоры
+    routed("VaultService", "left", 0.30, "CryptoProvider", "left", 0.30, "dep")
+    routed("VaultService", "right", 0.40, "Fido2Authenticator", "top", -0.40, "dep",
+           label="assertion", label_pos=(B("Fido2Authenticator").cx - 0.40, f_sec - 0.14))
+
+    # application → infrastructure: порт хранилища (левое поле листа, под полосами)
+    vs, repo = B("VaultService"), B("VaultRepository")
+    draw("VaultService", "VaultRepository",
+         [(vs.x, vs.y + 0.62), (0.16, vs.y + 0.62), (0.16, f_inf - 0.10),
+          (repo.cx, f_inf - 0.10), (repo.cx, repo.y)], "dep")
+
+    # infrastructure → application: блокировка сеанса закрывает хранилище
+    routed("WindowsSessionListener", "left", -0.10, "VaultService", "left", 0.52, "assoc",
+           label="lock()", label_pos=(0.95, f_sec - 0.13))
     return page
 
 
@@ -632,11 +598,11 @@ def components_diagram() -> Page:
         for upper, lower in zip(members, members[1:]):
             if title.startswith("Vault"):
                 continue
-            off = -0.85 if lower in LOLLI else 0.0
+            off = -0.96 if lower in LOLLI else 0.0
             page.draw_link(ortho(n[upper], n[lower], sa="bottom", sb="top", xa=off, xb=off),
                            kind="dep", name=(upper, lower))
     page.draw_link(ortho(n["VaultService"], n["JceCryptoProvider"], sa="bottom", sb="top",
-                         xa=-0.85, xb=-0.85),
+                         xa=-0.96, xb=-0.96),
                    kind="dep", name=("VaultService", "JceCryptoProvider"))
     # второй адаптер той же колонки — связь справа, в обход первого
     a, b = n["VaultService"], n["UsbFido2Authenticator"]
@@ -690,11 +656,12 @@ def components_diagram() -> Page:
                 "win", "Clipboard API", (win.x + 0.10, win.y + win.h + 0.12))
 
     # предоставляемые интерфейсы («леденцы»)
+    # «леденец» ставится на линию зависимости, в её середине, и подписывается рядом
     for tag, iface in LOLLI.items():
         b = n[tag]
-        bx = b.x + 1.62
-        lollipop(page, bx, b.y + 0.02, bx, b.y - 0.13, None, r=0.075)
-        page.label(bx + 0.14, b.y - 0.185, iface, size=FONT_SMALL, w=1.05, align="left")
+        bx = b.x + 0.40
+        page.circle(bx, b.y - 0.10, 0.072)
+        page.label(bx + 0.62, b.y - 0.21, iface, size=FONT_SMALL, w=1.05, align="left")
 
     # ---------- условные обозначения
     page.rect(0.40, 10.12, 9.40, 1.02, fill=None, line="#000000", weight=0.0087)
