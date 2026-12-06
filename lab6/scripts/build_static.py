@@ -278,18 +278,7 @@ def class_diagram() -> Page:
     def B(tag: str) -> Box:
         return n[tag]
 
-    # ---------------------------------------------------------------- примечания
     page.obstacles = list(TABS)
-    note(page, col_x(4) + 0.10, y_ui, 5.50,
-         "Пакеты соответствуют модульной архитектуре ADR-0001: слой ui не обращается\n"
-         "к domain напрямую — только через сервисы application (DES-CMP-001).\n"
-         "Все секретные поля хранятся внутри домена как Secret (REQ-SEC-006).")
-    note(page, col_x(6) + 0.02, y_app, 1.68,
-         "Криптоалгоритмы и KDF —\nпредмет ADR-0002 (PoC).")
-    note(page, col_x(3) + 0.02, y_sec, 1.94,
-         "Адаптеры скрывают\nдетали Windows, FIDO2\nи браузера (REQ-PORT-001).\n"
-         "Мастер-пароль проверяет\nMasterPasswordVerifier,\n"
-         "второй фактор — assertion.")
 
     # ---------------------------------------------------------------- трассировка
     def col_gap(c: int) -> float:
@@ -488,8 +477,8 @@ def components_diagram() -> Page:
     cw = 2.72
     gap = (15.42 - n_cols * cw) / (n_cols - 1)
     col_xs = [0.56 + i * (cw + gap) for i in range(n_cols)]
-    ch = 0.70
-    row_step = 1.06
+    ch = 0.72
+    row_step = 1.16
 
     def comp_dir(name: str) -> int:
         """Колонка, в которой находится компонент."""
@@ -505,10 +494,6 @@ def components_diagram() -> Page:
               text="«subsystem» Guardian.Client", size=0.096)
     component(page, "ui", 1.20, 0.66, 2.45, ch, "GuardianUI (Swing)", fill="#FFFFFF")
     component(page, "viewmodel", 5.60, 0.66, 2.45, ch, "VaultViewModel", fill="#FFFFFF")
-    note(page, 9.60, 0.50, 6.35,
-         "Компоненты соответствуют DES-CMP-001: ui зависит только от VaultViewModel,\n"
-         "сервисы — от интерфейсов инфраструктуры; конкретные адаптеры подставляются\n"
-         "при сборке (инъекция зависимостей).")
 
     # ---------- слой приложения (фасад)
     y_facade = 1.72
@@ -517,22 +502,16 @@ def components_diagram() -> Page:
     page.rect(0.36, y_facade, 3.05, 0.23, fill=None, line=None,
               text="«subsystem» Guardian.Desktop", size=0.096)
     component(page, "app", 0.96, y_facade + 0.44, 4.55, ch, "ApplicationServices")
-    note(page, 6.05, y_facade + 0.40, 4.90,
-         "Фасад проверяет состояние хранилища\nи маршрутизирует команды. Событие\n"
-         "блокировки сеанса (WindowsSessionListener)\nи очистка буфера (ClipboardGuard)\n"
-         "вызывают VaultService.lock().")
 
     # ---------- колонки «сервис + его зависимости»
-    y_services = 3.86
-    for gi, (title, members) in enumerate(GROUPS):
-        page.rect(col_xs[gi] - 0.06, y_services - 0.36, cw + 0.10, 0.22, fill=None, line=None,
-                  text=title, size=0.096, bold=True, align="left")
+    y_services = 3.78
+    for gi, (_title, members) in enumerate(GROUPS):
         for ri, name in enumerate(members):
             y = y_services + ri * row_step
             page.nodes[name] = component(page, name, col_xs[gi], y, cw, ch, name)
 
     # ---------- внешние системы (по одной на колонку)
-    y_ext = 9.02
+    y_ext = 9.46
     ext = {}
     for tag, col, w, text in [
         ("key", 0, 2.86, "«device»\nUSB-ключ FIDO2/WebAuthn"),
@@ -541,9 +520,9 @@ def components_diagram() -> Page:
         ("win", 4, 2.86, "«system»\nWindows 10+\n(сеанс, буфер обмена)"),
     ]:
         x = col_xs[col] + cw / 2 - w / 2
-        page.rect(x, y_ext, w, 0.92, fill="#FFFFFF")
-        page.rect(x, y_ext, w, 0.92, fill=None, line=None, text=text, size=FONT_BODY)
-        ext[tag] = Box(x, y_ext, w, 0.92)
+        page.rect(x, y_ext, w, 1.00, fill="#FFFFFF")
+        page.rect(x, y_ext, w, 1.00, fill=None, line=None, text=text, size=FONT_BODY)
+        ext[tag] = Box(x, y_ext, w, 1.00)
 
     n = page.nodes
 
@@ -644,7 +623,7 @@ def components_diagram() -> Page:
     xu = 0.30
     to_external([(usb.x, usb.cy), (xu, usb.cy), (xu, key.y + 0.24),
                  (key.x, key.y + 0.24)],
-                "key", "CTAP2 / HID", (key.x + 0.22, key.y - 0.16))
+                "key", "CTAP2 / HID", (key.x + 0.78, key.y - 0.17))
 
     fs = ext["fs"]
     fv = n["FileVaultRepository"]
@@ -665,7 +644,7 @@ def components_diagram() -> Page:
     win = ext["win"]
     cg = n["ClipboardGuard"]
     # буфер обмена: линия идёт под рядом внешних узлов и входит в узел Windows слева
-    lane_bottom = 10.04
+    lane_bottom = 10.86
     to_external([(cg.x + cg.w, cg.cy - 0.26), (3.48, cg.cy - 0.26), (3.48, lane_bottom),
                  (win.x - 0.18, lane_bottom), (win.x - 0.18, win.cy), (win.x, win.cy)],
                 "win", "Clipboard API", (win.x + 0.10, win.y + win.h + 0.12))
@@ -678,26 +657,6 @@ def components_diagram() -> Page:
         page.circle(bx, b.y - 0.10, 0.072)
         page.label(bx + 0.62, b.y - 0.21, iface, size=FONT_SMALL, w=1.05, align="left")
 
-    # ---------- условные обозначения
-    page.rect(0.40, 10.12, 9.40, 1.02, fill=None, line="#000000", weight=0.0087)
-    page.rect(0.40, 10.12, 1.75, 0.23, fill="#FFFFFF", line="#000000")
-    page.rect(0.40, 10.12, 1.75, 0.23, fill=None, line=None, text="Условные обозначения",
-              size=0.096)
-    page.rect(0.65, 10.47, 0.45, 0.30, fill="#FFFFFF", line="#000000", weight=0.0087)
-    page.rect(0.42, 10.54, 0.12, 0.07, fill="#FFFFFF", line="#000000", weight=0.0087)
-    page.rect(0.42, 10.68, 0.12, 0.07, fill="#FFFFFF", line="#000000", weight=0.0087)
-    page.rect(1.20, 10.45, 3.10, 0.36, fill=None, line=None,
-              text="«component» — компонент; зависимости показаны\nпунктирной стрелкой", size=FONT_SMALL,
-              align="left")
-    page.circle(0.85, 10.94, 0.065)
-    page.line([(0.85, 10.87), (0.85, 10.80)])
-    page.rect(1.20, 10.84, 3.10, 0.22, fill=None, line=None,
-              text="предоставляемый интерфейс («леденец»)", size=FONT_SMALL, align="left")
-    page.rect(4.55, 10.44, 5.05, 0.60, fill=None, line=None,
-              text="«subsystem» — подсистема (уровень развёртывания логики);\n"
-                   "«device»/«system» — внешние узлы, с которыми компоненты\n"
-                   "взаимодействуют через локальные интерфейсы Windows.",
-              size=FONT_SMALL, align="left")
     return page
 
 
@@ -708,21 +667,21 @@ def deployment_diagram() -> Page:
     D = 0.20
 
     # ------------------------------------------------ рабочая станция
-    ws_x, ws_y, ws_w, ws_h = 0.55, 0.62, 10.30, 7.30
+    ws_x, ws_y, ws_w, ws_h = 0.55, 0.50, 10.35, 10.55
     node3d(page, "ws", ws_x, ws_y, ws_w, ws_h, "Рабочая станция пользователя",
            stereotype="device", depth=D, subtitle="Windows 10 или новее, x64", title_h=0.62)
 
     # ------------------------------------------------ среда выполнения Java
-    jre_x, jre_y, jre_w, jre_h = ws_x + 0.30, ws_y + 0.78, ws_w - 0.60, 4.62
+    jre_x, jre_y, jre_w, jre_h = ws_x + 0.32, ws_y + 0.86, ws_w - 0.64, 6.72
     node3d(page, "jre", jre_x, jre_y, jre_w, jre_h, "JRE 21 (Temurin LTS)",
-           stereotype="executionEnvironment", depth=0.0, subtitle="java -jar Guardian.jar",
+           stereotype="executionEnvironment", depth=0.0,
            title_h=0.62)
 
     # ------------------------------------------------ артефакт Guardian.jar
-    art_x, art_y, art_w, art_h = jre_x + 0.30, jre_y + 0.92, jre_w - 0.62, 3.32
+    art_x, art_y, art_w, art_h = jre_x + 0.30, jre_y + 0.90, jre_w - 0.60, 5.42
     page.rect(art_x, art_y, art_w, art_h, fill="#FFFFFF")
     page.rect(art_x, art_y + 0.05, art_w, 0.30, fill=None, line=None,
-              text="«artifact» Guardian.jar — модульный монолит (ADR-0001)", size=FONT_BODY)
+              text="«artifact» Guardian.jar", size=FONT_BODY)
     page.line([(art_x + 0.10, art_y + 0.38), (art_x + art_w - 0.10, art_y + 0.38)], weight=0.0065)
 
     # модули внутри артефакта
@@ -735,51 +694,49 @@ def deployment_diagram() -> Page:
                                 "MasterPasswordVerifier"], art_x + 6.13, 2.85),
     ]
     mod_top = art_y + 0.46
+    band_y = art_y + art_h - 0.72
+    mod_h = band_y - 0.10 - mod_top
     for title, body, x, w in mods:
-        h = art_h - 0.62
+        h = mod_h
         page.rect(x, mod_top, w, h, fill="#FFFFFF")
         page.rect(x, mod_top, w, 0.26, fill=None, line="#000000", weight=0.0087)
         page.rect(x, mod_top, w, 0.26, fill=None, line=None, text=title, size=0.096)
         page.rect(x + 0.07, mod_top + 0.32, w - 0.14, h - 0.42, fill=None, line=None,
                   text="\n".join(body), size=FONT_SMALL, align="left")
     # infrastructure — полосой под модулями
-    page.rect(art_x + 0.18, mod_top + art_h - 0.90, art_w - 0.36, 0.58, fill="#FFFFFF")
-    page.rect(art_x + 0.18, mod_top + art_h - 0.90, 2.02, 0.22, fill=None, line=None,
+    page.rect(art_x + 0.18, band_y, art_w - 0.36, 0.58, fill="#FFFFFF")
+    page.rect(art_x + 0.20, band_y + 0.04, 2.02, 0.22, fill=None, line=None,
               text="«package» infrastructure", size=0.096, align="left")
-    page.rect(art_x + 2.30, mod_top + art_h - 0.86, art_w - 2.55, 0.22, fill=None, line=None,
+    page.rect(art_x + 2.32, band_y + 0.08, art_w - 2.58, 0.22, fill=None, line=None,
               text="FileVaultRepository · BackupCodec · ClipboardGuard · WindowsSessionListener · "
                    "BrowserAutofillAdapter", size=0.086, align="left")
 
     # ------------------------------------------------ локальный диск
-    disk_y = ws_y + 5.62
-    page.rect(ws_x + 0.42, disk_y, ws_w - 0.84, 1.42, fill="#FFFFFF")
+    disk_y = ws_y + 7.86
+    page.rect(ws_x + 0.42, disk_y, ws_w - 0.84, 2.35, fill="#FFFFFF")
     page.rect(ws_x + 0.42, disk_y, ws_w - 0.84, 0.26, fill=None, line=None,
-              text="«device» Локальный диск (NTFS)", size=FONT_BODY, align="left")
-    page.rect(ws_x + 0.60, disk_y + 0.36, 3.45, 0.92, fill="#FFFFFF", line="#000000",
+              text="«device» Локальный диск (NTFS)", size=FONT_BODY, align="center")
+    page.rect(ws_x + 0.60, disk_y + 0.58, 3.55, 1.62, fill="#FFFFFF", line="#000000",
               weight=0.0087)
-    page.rect(ws_x + 0.60, disk_y + 0.36, 3.45, 0.24, fill=None, line=None,
-              text="«artifact» vault.gvault", size=0.096)
-    page.rect(ws_x + 0.60, disk_y + 0.62, 3.45, 0.60, fill=None, line=None,
-              text="зашифрованное хранилище записей, категорий,\nзаметок и wallet-secrets",
-              size=FONT_SMALL)
-    page.rect(ws_x + 4.30, disk_y + 0.36, ws_w - 4.95, 0.92, fill="#FFFFFF", line="#000000",
+    page.rect(ws_x + 0.60, disk_y + 0.58, 3.55, 0.26, fill=None, line=None,
+              text="«artifact» vault.gvault", size=FONT_BODY)
+    page.rect(ws_x + 4.42, disk_y + 0.58, ws_w - 5.05, 1.62, fill="#FFFFFF", line="#000000",
               weight=0.0087)
-    page.rect(ws_x + 4.30, disk_y + 0.36, ws_w - 4.95, 0.24, fill=None, line=None,
-              text="«artifact» backup-*.gvb", size=0.096)
-    page.rect(ws_x + 4.30, disk_y + 0.62, ws_w - 4.95, 0.60, fill=None, line=None,
-              text="резервная копия Guardian; создаётся\nBackupCodec по команде пользователя",
-              size=FONT_SMALL)
+    page.rect(ws_x + 4.42, disk_y + 0.58, ws_w - 5.05, 0.26, fill=None, line=None,
+              text="«artifact» backup-*.gvb", size=FONT_BODY)
 
     # ------------------------------------------------ внешние узлы
-    ex_x, ex_w = 11.55, 4.35
-    node3d(page, "key", ex_x, 0.95, ex_w, 1.20, "USB-ключ FIDO2/WebAuthn",
-           stereotype="device", depth=D, subtitle="второй фактор разблокировки")
-    node3d(page, "browser", ex_x, 2.70, ex_w, 1.20, "Браузер Windows",
-           stereotype="device", depth=D, subtitle="утверждённый владельцем продукта")
-    node3d(page, "drive", ex_x, 4.45, ex_w, 1.20, "Внешний накопитель",
-           stereotype="device", depth=D, subtitle="хранение резервной копии")
-    node3d(page, "winsession", ex_x, 6.20, ex_w, 1.05, "Windows: сеанс и буфер",
-           stereotype="system", depth=D, subtitle="блокировка, выход, очистка")
+    ex_x, ex_w = 11.65, 4.32
+    ex_h = 2.20
+    ex_ys = [0.50, 3.10, 5.70, 8.30]
+    node3d(page, "key", ex_x, ex_ys[0], ex_w, ex_h, "USB-ключ FIDO2/WebAuthn",
+           stereotype="device", depth=D)
+    node3d(page, "browser", ex_x, ex_ys[1], ex_w, ex_h, "Браузер Windows",
+           stereotype="device", depth=D)
+    node3d(page, "drive", ex_x, ex_ys[2], ex_w, ex_h, "Внешний накопитель",
+           stereotype="device", depth=D)
+    node3d(page, "winsession", ex_x, ex_ys[3], ex_w, ex_h, "Windows: сеанс и буфер",
+           stereotype="system", depth=D)
 
     # ------------------------------------------------ линии связи с протоколами
     def link(a, b, label, pos, *mid):
@@ -796,43 +753,16 @@ def deployment_diagram() -> Page:
         page.line(points)
         page.label(pos[0], pos[1], label, size=FONT_SMALL, w=2.5)
 
-    link((ws_x + ws_w, ws_y + 1.45), (ex_x, 1.62), "«USB HID / CTAP2»", (11.10, 1.28))
-    link((ws_x + ws_w, ws_y + 3.05), (ex_x, 3.35), "«native messaging»", (11.10, 3.02))
-    link((ws_x + ws_w, ws_y + 4.95), (ex_x, 5.10), "«файловый ввод-вывод»", (11.05, 4.72))
-    link((ws_x + ws_w, ws_y + 6.55), (ex_x, 6.72), "«Win32 API»", (11.15, 6.34))
+    ex_cy = [y + ex_h / 2 for y in ex_ys]
+    link((ws_x + ws_w, ex_cy[0]), (ex_x, ex_cy[0]), "«USB HID / CTAP2»",
+         (ex_x - 0.55, ex_cy[0] - 0.16))
+    link((ws_x + ws_w, ex_cy[1]), (ex_x, ex_cy[1]), "«native messaging»",
+         (ex_x - 0.55, ex_cy[1] + 0.16))
+    link((ws_x + ws_w, ex_cy[2]), (ex_x, ex_cy[2]), "«файловый ввод-вывод»",
+         (ex_x - 0.62, ex_cy[2] - 0.16))
+    link((ws_x + ws_w, ex_cy[3]), (ex_x, ex_cy[3]), "«Win32 API»",
+         (ex_x - 0.45, ex_cy[3] + 0.16))
 
-    # ------------------------------------------------ пояснения и легенда
-    note(page, 0.60, 8.30, 7.55,
-         "Развёртывание локальное: серверная часть и сетевые сервисы отсутствуют.\n"
-         "Единственный исполняемый артефакт Guardian.jar запускается в JRE 21;\n"
-         "FIDO2-ключ, браузер, диск и Windows-сеанс — внешние узлы, с которыми\n"
-         "приложение взаимодействует через локальные интерфейсы (DES-DEP-001).")
-    note(page, 8.50, 8.30, 7.40,
-         "Версия JDK и библиотек фиксируется сборкой (REQ-BUILD-001); перенос на другой\n"
-         "компьютер выполняется копированием jar и восстановлением vault из копии\n"
-         "(REQ-FUNC-008). Сетевые протоколы и blockchain/RPC не используются\n"
-         "(CON-05, REQ-AVAIL-001).")
-    page.rect(0.60, 9.95, 15.30, 1.28, fill=None, line="#000000", weight=0.0087)
-    page.rect(0.60, 9.95, 2.05, 0.23, fill="#FFFFFF", line="#000000")
-    page.rect(0.60, 9.95, 2.05, 0.23, fill=None, line=None, text="Условные обозначения",
-              size=0.096)
-    page.polygon([(0.85, 10.62), (0.97, 10.50), (1.75, 10.50), (1.63, 10.62)], fill="#FFFFFF",
-                 weight=0.0087)
-    page.polygon([(1.63, 10.62), (1.75, 10.50), (1.75, 10.98), (1.63, 11.10)], fill="#FFFFFF",
-                 weight=0.0087)
-    page.rect(0.85, 10.62, 0.78, 0.48, fill="#FFFFFF", weight=0.0087)
-    page.rect(2.15, 10.52, 5.00, 0.44, fill=None, line=None,
-              text="«device» / «executionEnvironment» — узел развёртывания;\n"
-                   "«artifact» — размещаемый в узле файл.", size=FONT_SMALL, align="left")
-    page.line([(2.15, 11.10), (2.75, 11.10)])
-    page.rect(2.90, 10.98, 4.25, 0.24, fill=None, line=None,
-              text="линия связи с указанием протокола", size=FONT_SMALL, align="left")
-    page.rect(7.55, 10.48, 4.05, 0.62, fill=None, line=None,
-              text="Вложенность отражает физическое\nразмещение: узел → среда выполнения →\n"
-                   "артефакт → модули.", size=FONT_SMALL, align="left")
-    page.rect(11.75, 10.48, 3.95, 0.62, fill=None, line=None,
-              text="Внешние узлы показаны справа в том же\nпорядке, что и линии связи\n"
-                   "(сверху вниз).", size=FONT_SMALL, align="left")
     return page
 
 

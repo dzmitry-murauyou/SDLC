@@ -169,15 +169,6 @@
 <text font-size="10.75" fill="#000000" text-anchor="start"><tspan x="1166.40" y="1011.57">- crypto: CryptoProvider</tspan></text>
 <polyline points="1161.60,1019.53 1332.48,1019.53" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
 <text font-size="10.75" fill="#000000" text-anchor="start"><tspan x="1166.40" y="1037.49">+ encode(v, pwd)</tspan><tspan x="1166.40" y="1051.90">+ validate(b)</tspan></text>
-<polygon points="950.40,57.60 1461.12,57.60 1478.40,74.88 1478.40,114.83 950.40,114.83" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
-<polyline points="1461.12,57.60 1461.12,74.88 1478.40,74.88" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
-<text font-size="10.18" fill="#000000" text-anchor="start"><tspan x="960.00" y="76.40">Пакеты соответствуют модульной архитектуре ADR-0001: слой ui не обращается</tspan><tspan x="960.00" y="90.03">к domain напрямую — только через сервисы application (DES-CMP-001).</tspan><tspan x="960.00" y="103.67">Все секретные поля хранятся внутри домена как Secret (REQ-SEC-006).</tspan></text>
-<polygon points="1384.32,260.57 1528.32,260.57 1545.60,277.85 1545.60,304.16 1384.32,304.16" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
-<polyline points="1528.32,260.57 1528.32,277.85 1545.60,277.85" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
-<text font-size="10.18" fill="#000000" text-anchor="start"><tspan x="1393.92" y="279.36">Криптоалгоритмы и KDF —</tspan><tspan x="1393.92" y="293.00">предмет ADR-0002 (PoC).</tspan></text>
-<polygon points="721.92,795.74 890.88,795.74 908.16,813.02 908.16,893.87 721.92,893.87" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
-<polyline points="890.88,795.74 890.88,813.02 908.16,813.02" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
-<text font-size="10.18" fill="#000000" text-anchor="start"><tspan x="731.52" y="814.53">Адаптеры скрывают</tspan><tspan x="731.52" y="828.17">детали Windows, FIDO2</tspan><tspan x="731.52" y="841.81">и браузера (REQ-PORT-001).</tspan><tspan x="731.52" y="855.44">Мастер-пароль проверяет</tspan><tspan x="731.52" y="869.08">MasterPasswordVerifier,</tspan><tspan x="731.52" y="882.71">второй фактор — assertion.</tspan></text>
 <polyline points="228.48,82.56 278.40,82.56" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
 <polyline points="267.00,87.64 278.40,82.56 267.00,77.48" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
 <rect x="233.28" y="59.42" width="40.32" height="17.48" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="10.18" fill="#000000" text-anchor="middle"><tspan x="253.44" y="71.98">1</tspan></text>
