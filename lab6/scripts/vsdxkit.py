@@ -111,6 +111,14 @@ class Page:
         self._next_id = 1
         # name -> Box, для связей между элементами диаграммы
         self.nodes: dict[str, Box] = {}
+        # прямоугольники-препятствия: примечания и ярлыки пакетов
+        self.obstacles: list[tuple[float, float, float, float]] = []
+        # зарегистрированные связи: (имя A, имя B, ломаная) — для контроля качества
+        self.links: list[tuple[str, str, list[tuple[float, float]]]] = []
+        # рамки подписей кратности — не препятствия, а объект контроля
+        self.label_boxes: list[Box] = []
+        # горизонтальные полосы между ярлыками пакетов: (x0, x1, y_ярлыка)
+        self.band_tops: list[tuple[float, float, float]] = []
 
     # ------------------------------------------------------------------ утилиты
     def _id(self) -> int:
@@ -464,10 +472,32 @@ class Page:
         if end is None:
             end = getattr(b, sb)
         points = [start] + list(ps or []) + [end]
+        self.draw_link(points, kind=kind, mult_a=mult_a, mult_b=mult_b, label=label,
+                       label_pos=label_pos, name=("?", "?"))
+
+    def draw_link(
+        self,
+        points: list[tuple[float, float]],
+        *,
+        kind: str = "assoc",
+        mult_a: str | None = None,
+        mult_b: str | None = None,
+        label: str | None = None,
+        label_pos: tuple[float, float] | None = None,
+        name: tuple[str, str] | None = None,
+    ) -> None:
+        """Рисует готовую ломаную со стрелкой, ромбом и подписями."""
+        if len(points) < 2:
+            return
+        if name:
+            self.links.append((name[0], name[1], list(points)))
         dash = kind in ("dep", "real")
+        _ = kind
         self.line(points, dash=dash)
         if kind in ("assoc", "dep"):
             self.arrow_head(points[-1], points[-2], kind="open")
+        elif kind == "plain":
+            pass
         elif kind in ("gen", "real"):
             self.arrow_head(points[-1], points[-2], kind="triangle")
         if kind == "compose":
@@ -475,28 +505,29 @@ class Page:
         if kind == "aggr":
             self.diamond(points[0], points[1], filled=False)
 
-        def mult_point(pt: tuple[float, float], side: str, toward: tuple[float, float],
-                        near_end: bool) -> tuple[float, float]:
-            # подпись кратности ставится вдоль ребра сразу за точкой подключения
+        def mult_point(pt: tuple[float, float], toward: tuple[float, float]) -> tuple[float, float]:
+            # подпись кратности — рядом с точкой подключения, со стороны от линии
             dx, dy = toward[0] - pt[0], toward[1] - pt[1]
             norm = math.hypot(dx, dy) or 1.0
             ux, uy = dx / norm, dy / norm
-            px, py = -uy, ux
-            step = 0.17 if abs(ux) > abs(uy) else 0.26
-            side_step = 0.15 if near_end else -0.15
-            return (pt[0] + ux * step + px * side_step, pt[1] + uy * step + py * side_step)
+            if abs(ux) > abs(uy):      # горизонтальный участок: подпись над линией
+                return (pt[0] + ux * 0.22, pt[1] - 0.10)
+            return (pt[0] + 0.13, pt[1] + uy * 0.22)
 
         if mult_a:
-            p = mult_point(start, sa, points[1], False)
-            self.label(p[0], p[1], mult_a, size=FONT_SMALL, w=0.9)
+            p = mult_point(points[0], points[1])
+            box = self.label(p[0], p[1], mult_a, size=FONT_SMALL, w=0.55)
+            self.label_boxes.append(box)
         if mult_b:
-            p = mult_point(end, sb, points[-2], True)
-            self.label(p[0], p[1], mult_b, size=FONT_SMALL, w=0.9)
+            p = mult_point(points[-1], points[-2])
+            box = self.label(p[0], p[1], mult_b, size=FONT_SMALL, w=0.55)
+            self.label_boxes.append(box)
         if label:
             if label_pos is None:
-                mid = points[len(points) // 2]
-                prev = points[len(points) // 2 - 1]
-                lab = ((mid[0] + prev[0]) / 2, (mid[1] + prev[1]) / 2 - 0.13)
+                # подпись — на середине самого длинного участка, чуть выше линии
+                seg = max(zip(points, points[1:]), key=lambda s: abs(s[0][0] - s[1][0])
+                          + abs(s[0][1] - s[1][1]))
+                lab = ((seg[0][0] + seg[1][0]) / 2, (seg[0][1] + seg[1][1]) / 2 - 0.13)
             else:
                 lab = label_pos
             self.label(lab[0], lab[1], label, size=FONT_SMALL, w=2.2)

@@ -28,6 +28,7 @@ from vsdxkit import (  # noqa: E402
     uml_class_height,
 )
 from vsdxpkg import write_svg, write_vsdx  # noqa: E402
+import orthoroute  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "lab6" / "diagrams"
@@ -37,7 +38,7 @@ A3_W, A3_H = 16.5354, 11.6929
 # =============================================================== вёрстка классов
 FRAME_X = 0.32
 FRAME_W = 15.87
-COL_W = 1.90
+COL_W = 1.86
 COL_GAP = 0.30
 COL_X0 = 0.60
 TAB_H = 0.23
@@ -45,7 +46,8 @@ BAND_PAD_TOP = 0.05
 BAND_PAD_BOT = 0.05
 BAND_GAP = 0.26
 
-BIG = 1e6  # «до края»: перегрузка Box координат не требуется
+BIG = 1e6
+AC_EPS = 1e-4  # «до края»: перегрузка Box координат не требуется
 
 
 def col_x(index: int) -> float:
@@ -62,13 +64,36 @@ def gap_x(index: int) -> float:
 
 
 def band(page: Page, y: float, h: float, name: str, *, stereotype: str = "package") -> float:
-    """Рамка пакета UML; ярлык — «ушком» над рамкой. Возвращает Y верха рамки."""
-    tab_w = max(1.75, len(name) * 0.056 + 0.66)
+    """Рамка пакета UML с ярлыком-«ушком» внутри верхней кромки.
+
+    Ярлык не выходит в межполосный зазор, поэтому горизонтальные участки связей
+    прокладываются в свободном коридоре между пакетами, не пересекая подписи.
+    """
     page.rect(FRAME_X, y, FRAME_W, h, fill=None, line="#000000", weight=0.0104)
-    page.rect(FRAME_X, y - TAB_H, tab_w, TAB_H, fill="#FFFFFF", line="#000000")
-    page.rect(FRAME_X, y - TAB_H, tab_w, TAB_H, fill=None, line=None,
-              text=f"«{stereotype}» {name}", size=0.098)
     return y
+
+
+def band_tab(page: Page, y: float, name: str, *, stereotype: str = "package",
+             occupied: list[float] | None = None) -> None:
+    """Ярлык-«ушко» пакета ставится в свободном от вертикальных связей месте кромки."""
+    label = f"«{stereotype}» {name}"
+    tab_w = max(1.75, len(label) * 0.056 + 0.66)
+    occupied = occupied or []
+    # кандидаты: левый угол, затем сдвиги вправо с шагом 0.6
+    best_x = FRAME_X
+    best_gap = -1.0
+    x = FRAME_X
+    while x + tab_w <= FRAME_X + FRAME_W:
+        if all(not (x - 0.06 <= v <= x + tab_w + 0.06) for v in occupied):
+            best_x = x
+            break
+        gap = min((abs(v - (x + tab_w / 2)) for v in occupied), default=99)
+        if gap > best_gap:
+            best_gap, best_x = gap, x
+        x += 0.35
+    page.rect(best_x, y - TAB_H, tab_w, TAB_H, fill="#FFFFFF", line="#000000")
+    page.rect(best_x, y - TAB_H, tab_w, TAB_H, fill=None, line=None, text=label, size=0.098)
+    page.obstacles.append((best_x, y - TAB_H, tab_w, TAB_H))
 
 
 def note(page: Page, x: float, y: float, w: float, text: str) -> Box:
@@ -80,12 +105,17 @@ def note(page: Page, x: float, y: float, w: float, text: str) -> Box:
     page.line([(x + w - fold, y), (x + w - fold, y + fold), (x + w, y + fold)])
     page.rect(x + 0.05, y + 0.05, w - 0.10, height - 0.10, fill=None, line=None,
               text=text, size=FONT_SMALL, align="left")
-    return Box(x, y, w, height)
+    box = Box(x, y, w, height)
+    page.obstacles.append((x, y, w, height))
+    return box
 
 
 def cl(col: int, name: str, attrs=None, ops=None, values=None, stereotype=None) -> dict:
     return dict(col=col, name=name, attrs=attrs or [], ops=ops or [], values=values,
                 stereotype=stereotype)
+
+
+BAND_RECTS: list[tuple[float, float, float, float]] = []
 
 
 def lay_out_bands(page: Page, bands: list[tuple[str, list[dict]]], y_start: float,
@@ -103,6 +133,7 @@ def lay_out_bands(page: Page, bands: list[tuple[str, list[dict]]], y_start: floa
         for _, items in bands
     ]
     y = y_start
+    pending_tabs: list[tuple[float, str]] = []
     result = []
     for idx, (title, items) in enumerate(bands):
         pad = pad_top.get(idx, 0.0)
@@ -114,57 +145,67 @@ def lay_out_bands(page: Page, bands: list[tuple[str, list[dict]]], y_start: floa
                       stereotype=c["stereotype"], attrs=c["attrs"], ops=c["ops"],
                       values=c["values"])
         result.append((frame_top, box_top))
+        BAND_RECTS.append((FRAME_X, frame_top, FRAME_W, band_h))
+        pending_tabs.append((frame_top, title))
+        band_tab(page, frame_top, title)
         y += band_h + BAND_GAP
+    globals()["PENDING_TABS"] = pending_tabs
     print(f"  нижняя граница диаграммы классов: {y - BAND_GAP:.2f} из {A3_H:.2f} дюйма")
     return result
 
 
 def class_diagram() -> Page:
+    """Диаграмма классов Guardian 1.0.
+
+    Вёрстка: пять полос-пакетов; заголовок пакета — полосой внутри рамки, поэтому
+    межпакетные зазоры остаются полностью свободными для ортогональной трассировки.
+    Горизонтальные участки связей идут по «дорожкам» между блоками и заголовком
+    пакета, вертикальные — по коридорам между колонками и по краям листа.
+    """
     bands = [
         ("ui — представление", [
             cl(0, "MainWindow",
                ["- owner: VaultViewModel", "- state: WindowState"],
-               ["+ onUnlockRequested(): void", "+ onLockRequested()",
-                "+ render(v: VaultView): void"]),
+               ["+ onUnlockRequested()", "+ onLockRequested()", "+ render(v: View)"]),
             cl(1, "VaultViewModel",
-               ["- records: List<RecordView>", "- selected: RecordView", "- state: VaultState"],
-               ["+ unlock(pwd: char[]): void", "+ lock(): void", "+ reveal(id): Secret"]),
+               ["- records: List<…>"],
+               ["+ unlock(pwd: char[])", "+ lock(): void", "+ reveal(id): Secret"]),
         ]),
         ("application — сервисы приложения", [
             cl(0, "VaultService",
                ["- vault: Vault", "- state: VaultState", "- repo: VaultRepository"],
-               ["+ create(pwd: char[]): void", "+ unlock(pwd, a): void", "+ lock(): void"]),
+               ["+ create(pwd: char[])", "+ unlock(pwd, a)", "+ lock(): void"]),
             cl(1, "RecordService",
                ["- vault: Vault", "- audit: AuditLog"],
-               ["+ create(d): RecordId", "+ update(id, d): void", "+ find(q): List<VaultRecord>"]),
+               ["+ create(d): RecordId", "+ update(id, d)", "+ find(q): List<Record>"]),
             cl(2, "BackupService",
-               ["- codec: BackupCodec", "- vault: Vault"],
-               ["+ export(p: Path): void", "+ restore(p): Report"]),
+               ["- codec: BackupCodec"],
+               ["+ export(p: Path)", "+ restore(p): Report"]),
             cl(3, "AutofillService",
-               ["- adapter: AutofillPort", "- vault: Vault"],
-               ["+ fill(id, o): void", "+ checkOrigin(a, b): bool"]),
+               ["- adapter: AutofillPort"],
+               ["+ fill(id, o): void", "+ checkOrigin(a, b)"]),
             cl(4, "TotpService",
-               ["- clock: Clock", "- vault: Vault"],
-               ["+ currentCode(s): String", "+ remaining(): int"]),
+               ["- clock: Clock"],
+               ["+ code(s): String", "+ left(): int"]),
             cl(5, "PasswordGenerator",
                ["- random: SecureRandom"],
                ["+ generate(cfg): String"]),
         ]),
         ("domain — модель предметной области", [
             cl(0, "Vault",
-               ["- id: UUID", "- createdAt: Instant", "- state: VaultState"],
-               ["+ add(r: VaultRecord): void", "+ remove(id): void", "+ search(q): List<…>"]),
+               ["- id: UUID"],
+               ["+ add(r: VaultRecord)", "+ remove(id): void", "+ search(q): List<…>"]),
             cl(1, "VaultRecord",
                ["# id: RecordId", "# title: String", "# login: String", "# source: Origin"],
                ["+ masked(): RecordView", "+ reveal(): Secret"]),
             cl(2, "WalletRecord",
-               ["- network: String", "- meta: Map", "- secret: Secret"],
+               ["- network: String", "- secret: Secret"],
                ["+ revealSecret(): Secret", "+ clearSecret(): void"]),
             cl(3, "Note",
                ["- text: Secret"],
                ["+ masked(): RecordView"]),
             cl(4, "Category",
-               ["- name: String", "- color: Color"],
+               ["- name: String"],
                ["+ rename(n: String): void"]),
             cl(5, "TotpSecret",
                ["- secret: Secret", "- digits: int", "- period: int"],
@@ -211,112 +252,45 @@ def class_diagram() -> Page:
     ]
 
     page = Page(A3_W, A3_H, "Диаграмма классов")
-    tops = lay_out_bands(page, bands, y_start=0.52,
-                         pad_top={2: 0.74, 3: 0.28})
-    (f_ui, y_ui), (f_app, y_app), (f_dom, y_dom), (f_sec, y_sec), (f_inf, y_inf) = tops
+    # полоса заголовка пакета + дорожка для связей над блоками
+    HEAD_H = 0.20
+    LANE_H = 0.26
+    LANE_H_BY_BAND = {2: 0.58, 0: 0.20, 1: 0.26, 3: 0.30, 4: 0.22}
+    heights = [
+        max(uml_class_height(c["name"], COL_W, stereotype=c["stereotype"], attrs=c["attrs"],
+                             ops=c["ops"], values=c["values"]) for c in items)
+        for _, items in bands
+    ]
+    y = 0.26
+    tops: list[tuple[float, float, float]] = []   # (верх рамки, верх блоков, дорожка)
+    for idx, (title, items) in enumerate(bands):
+        lane_h = LANE_H_BY_BAND.get(idx, LANE_H)
+        band_h = HEAD_H + lane_h + heights[idx] + 0.06
+        page.rect(FRAME_X, y, FRAME_W, band_h, fill=None, line="#000000", weight=0.0104)
+        label = f"«package» {title}"
+        page.rect(FRAME_X, y, FRAME_W, HEAD_H, fill="#FFFFFF", line=None)
+        page.rect(FRAME_X, y, FRAME_W, HEAD_H, fill=None, line=None, text=label, size=0.096,
+                  align="left", indent=0.14)
+        page.line([(FRAME_X, y + HEAD_H), (FRAME_X + FRAME_W, y + HEAD_H)], weight=0.0065)
+        box_top = y + HEAD_H + lane_h
+        lane = y + HEAD_H + lane_h / 2
+        for c in items:
+            uml_class(page, c["name"], col_c(c["col"]), box_top, COL_W, c["name"],
+                      stereotype=c["stereotype"], attrs=c["attrs"], ops=c["ops"],
+                      values=c["values"])
+        tops.append((y, box_top, lane))
+        y += band_h + BAND_GAP
+    print(f"  нижняя граница диаграммы классов: {y - BAND_GAP:.2f} из {A3_H:.2f} дюйма")
+
+    (f_ui, y_ui, l_ui), (f_app, y_app, l_app), (f_dom, y_dom, l_dom), \
+        (f_sec, y_sec, l_sec), (f_inf, y_inf, l_inf) = tops
     n = page.nodes
+    page.obstacles = [(FRAME_X, f, FRAME_W, 0.0) for f, _b, _l in tops]  # сброс: пустые
+    page.obstacles = []
 
     def B(tag: str) -> Box:
         return n[tag]
 
-    LANE1, LANE2, LANE3 = 0.20, 0.32, 0.44
-
-    # ------------------------------------------------------------- ui
-    page.connect(B("MainWindow"), B("VaultViewModel"), kind="assoc",
-                 start=(B("MainWindow").x + B("MainWindow").w, B("MainWindow").y + 0.26),
-                 end=(B("VaultViewModel").x, B("VaultViewModel").y + 0.26),
-                 mult_a="1", mult_b="1")
-    page.connect(B("VaultViewModel"), B("VaultService"), kind="dep",
-                 start=(col_c(1) - 0.58, B("VaultViewModel").y + B("VaultViewModel").h),
-                 end=(col_c(0) + 0.58, B("VaultService").y))
-
-    # ------------------------------------------------- app → domain
-    page.connect(B("VaultService"), B("Vault"), kind="assoc", side_a="bottom", side_b="top",
-                 mult_a="1", mult_b="1")
-    page.connect(B("RecordService"), B("VaultRecord"), kind="dep", side_a="bottom", side_b="top")
-
-    # ------------------------------------------------------------- domain
-    page.connect(B("Vault"), B("VaultRecord"), kind="compose",
-                 start=(B("Vault").x + B("Vault").w, B("VaultRecord").cy),
-                 end=(B("VaultRecord").x, B("VaultRecord").cy),
-                 mult_a="1", mult_b="0..*")
-    # обобщение: VaultRecord → WalletRecord / Note (общий ствол над полосой)
-    trunk = y_dom - 0.11
-    page.connect(B("VaultRecord"), B("WalletRecord"), kind="gen",
-                 start=(col_c(1) - 0.45, B("VaultRecord").y),
-                 end=(col_c(2) - 0.45, B("WalletRecord").y),
-                 ps=[(col_c(1) - 0.45, trunk), (col_c(2) - 0.45, trunk)])
-    page.connect(B("VaultRecord"), B("Note"), kind="gen",
-                 start=(col_c(1) - 0.45, B("VaultRecord").y),
-                 end=(col_c(3) - 0.45, B("Note").y),
-                 ps=[(col_c(1) - 0.45, trunk), (col_c(3) - 0.45, trunk)])
-    # ассоциации внутри предметной области — по «дорожкам» над блоками
-    page.connect(B("Vault"), B("VaultState"), kind="assoc",
-                 start=(col_c(0) - 0.62, B("Vault").y),
-                 end=(col_c(6) - 0.62, B("VaultState").y),
-                 ps=[(col_c(0) - 0.62, y_dom - 0.70), (col_c(6) - 0.62, y_dom - 0.70)],
-                 mult_a="1", mult_b="1")
-    page.connect(B("VaultRecord"), B("Category"), kind="assoc",
-                 start=(col_c(1) + 0.60, B("VaultRecord").y),
-                 end=(col_c(4) + 0.60, B("Category").y),
-                 ps=[(col_c(1) + 0.62, y_dom - 0.55), (col_c(4) + 0.62, y_dom - 0.55)],
-                 mult_a="0..*", mult_b="1")
-    page.connect(B("VaultRecord"), B("TotpSecret"), kind="assoc",
-                 start=(col_c(1) - 0.60, B("VaultRecord").y),
-                 end=(col_c(5) - 0.60, B("TotpSecret").y),
-                 ps=[(col_c(1) - 0.60, y_dom - 0.42), (col_c(5) - 0.60, y_dom - 0.42)],
-                 mult_a="0..*", mult_b="0..1")
-
-    # ------------------------------------------------- application → security
-    page.connect(B("VaultService"), B("CryptoProvider"), kind="dep",
-                 start=(B("VaultService").x, B("VaultService").cy + 0.30),
-                 end=(B("CryptoProvider").x, B("CryptoProvider").cy),
-                 ps=[(LANE1, B("VaultService").cy + 0.30), (LANE1, B("CryptoProvider").cy)])
-    page.connect(B("VaultService"), B("Fido2Authenticator"), kind="dep",
-                 start=(B("VaultService").x + B("VaultService").w, B("VaultService").cy - 0.25),
-                 end=(col_c(2) - 0.45, B("Fido2Authenticator").y),
-                 ps=[(gap_x(0), B("VaultService").cy - 0.25),
-                     (gap_x(0), y_sec - 0.14), (col_c(2) - 0.45, y_sec - 0.14)],
-                 label="assertion", label_pos=(col_c(1) + 0.35, y_sec - 0.26))
-
-    # ------------------------------------------------------- реализации
-    page.connect(B("CryptoProvider"), B("JceCryptoProvider"), kind="real")
-    page.connect(B("Fido2Authenticator"), B("UsbFido2Authenticator"), kind="real")
-    page.connect(B("VaultRepository"), B("FileVaultRepository"), kind="real")
-
-    # ---------------------------------------------- application ↔ infrastructure
-    page.connect(B("VaultService"), B("VaultRepository"), kind="dep",
-                 start=(B("VaultService").x, B("VaultService").cy + 0.10),
-                 end=(B("VaultRepository").x, B("VaultRepository").cy),
-                 ps=[(LANE2, B("VaultService").cy + 0.10), (LANE2, B("VaultRepository").cy)])
-    page.connect(B("WindowsSessionListener"), B("VaultService"), kind="assoc",
-                 start=(B("WindowsSessionListener").x, B("WindowsSessionListener").cy),
-                 end=(B("VaultService").x, B("VaultService").cy - 0.05),
-                 ps=[(LANE3, B("WindowsSessionListener").cy), (LANE3, B("VaultService").cy - 0.05)])
-
-    # ------------------------------------------------- прямые зависимости
-    page.connect(B("BackupService"), B("BackupCodec"), kind="dep",
-                 start=(col_c(2) + 0.52, B("BackupService").y + B("BackupService").h),
-                 end=(col_c(3) + 0.42, B("BackupCodec").y),
-                 ps=[(col_c(2) + 0.52, y_dom - 0.22), (gap_x(2), y_dom - 0.22),
-                     (gap_x(2), y_inf - 0.16), (col_c(3) + 0.42, y_inf - 0.16)])
-    page.connect(B("AutofillService"), B("BrowserAutofillAdapter"), kind="dep",
-                 start=(col_c(3) + 0.52, B("AutofillService").y + B("AutofillService").h),
-                 end=(col_c(4) - 0.45, B("BrowserAutofillAdapter").y),
-                 ps=[(col_c(3) + 0.52, y_dom - 0.22), (gap_x(3), y_dom - 0.22),
-                     (gap_x(3), y_inf - 0.16), (col_c(4) - 0.45, y_inf - 0.16)])
-    page.connect(B("TotpService"), B("TotpSecret"), kind="dep",
-                 start=(col_c(4) + 0.52, B("TotpService").y + B("TotpService").h),
-                 end=(col_c(5) + 0.58, B("TotpSecret").y),
-                 ps=[(col_c(4) + 0.52, y_dom - 0.40), (gap_x(4), y_dom - 0.40),
-                     (col_c(5) + 0.58, y_dom - 0.40)],
-                 label="code()", label_pos=(col_c(4) + 0.95, y_dom - 0.52))
-    page.connect(B("JceCryptoProvider"), B("FileVaultRepository"), kind="dep",
-                 start=(col_c(1) + 0.62, B("JceCryptoProvider").y + B("JceCryptoProvider").h),
-                 end=(col_c(2) + 0.62, B("FileVaultRepository").y),
-                 ps=[(col_c(1) + 0.62, y_inf - 0.16), (col_c(2) + 0.62, y_inf - 0.16)])
-
-    # ------------------------------------------------------------- заметки
     note(page, col_x(2) + 0.10, y_ui, 5.95,
          "Пакеты соответствуют модульной архитектуре ADR-0001: слой ui не обращается к domain\n"
          "напрямую — только через сервисы application (DES-CMP-001). Все секретные поля\n"
@@ -327,22 +301,186 @@ def class_diagram() -> Page:
          "Адаптеры скрывают детали Windows,\nFIDO2 и браузера (REQ-PORT-001).\n"
          "VaultService проверяет мастер-пароль\nчерез MasterPasswordVerifier и требует\n"
          "assertion от Fido2Authenticator.")
+
+    # ---------------------------------------------------------- коридоры
+    def col_gap(c: int) -> float:
+        """Ось коридора сразу справа от колонки c."""
+        return col_x(c) + COL_W + COL_GAP / 2
+
+    CORR_L = 0.32                 # боковые коридоры слева от пакетов
+    CORR_L2 = 0.20
+    CORR_L3 = 0.09
+    CORR_R = FRAME_X + FRAME_W + 0.22
+
+    def side_point(box: Box, side: str, offset: float) -> tuple[float, float]:
+        if side in ("left", "right"):
+            return (box.x if side == "left" else box.x + box.w, box.y + offset)
+        return (box.x + offset, box.y + box.h if side == "bottom" else box.y)
+
+    def route(start, s_side, end, e_side, *, corridor, lane=None):
+        """Маршрут «через коридор»: отвод по нормали, вертикаль по коридору, вход в цель.
+
+        corridor — ось вертикального участка (боковой коридор листа или межколоночный),
+        lane — ось горизонтального участка, по которой идёт подход к цели.
+        """
+        stub = 0.12
+        sx, sy = start
+        ex, ey = end
+        pts = [start, (sx, sy)]
+        # отвод по нормали
+        if s_side == "bottom":
+            sy += stub
+        elif s_side == "top":
+            sy -= stub
+        elif s_side == "left":
+            sx -= stub
+        else:
+            sx += stub
+        pts.append((sx, sy))
+        # горизонтальный подход к коридору, вертикаль по коридору, выход к дорожке
+        if corridor is not None and abs(sx - corridor) > AC_EPS:
+            pts.append((corridor, sy)); sx = corridor
+        lane_y = ey if lane is None else lane
+        if abs(sy - lane_y) > AC_EPS:
+            pts.append((sx, lane_y)); sy = lane_y
+        if abs(sx - ex) > AC_EPS:
+            pts.append((ex, sy)); sx = ex
+        if abs(sy - ey) > AC_EPS:
+            pts.append((sx, ey)); sy = ey
+        pts.append(end)
+        return orthoroute._simplify(pts)
+
+    def route_lane(start, s_side, end, e_side, lane_y):
+        """Маршрут «по дорожке»: обе точки на одной стороне полосы (top→top, bottom→bottom)."""
+        stub = 0.0
+        sx, sy = start
+        ex, ey = end
+        pts = [start]
+        if s_side == "bottom":
+            sy += stub
+        elif s_side == "top":
+            sy -= stub
+        elif s_side == "left":
+            sx -= stub
+        else:
+            sx += stub
+        pts.append((sx, sy))
+        pts.append((sx, lane_y))
+        pts.append((ex, lane_y))
+        pts.append((ex, ey))
+        pts.append(end)
+        return orthoroute._simplify(pts)
+
+    def link(a_tag, a_side, a_off, b_tag, b_side, b_off, kind, corridor, lane=None, **kw):
+        a, b = B(a_tag), B(b_tag)
+        pts = route(side_point(a, a_side, a_off), a_side,
+                    side_point(b, b_side, b_off), b_side, corridor=corridor, lane=lane)
+        page.draw_link(pts, kind=kind, name=(a_tag, b_tag), **kw)
+
+    def link_lane(a_tag, a_off, b_tag, b_off, lane_y, kind="assoc", **kw):
+        """Связь по дорожке полосы (обе точки — на верхней грани блоков)."""
+        a, b = B(a_tag), B(b_tag)
+        pts = route_lane(side_point(a, "top", a_off), "top", side_point(b, "top", b_off),
+                         "top", lane_y)
+        page.draw_link(pts, kind=kind, name=(a_tag, b_tag), **kw)
+
+    # ---------------------------------------------------------- связи
+    # ui
+    link("MainWindow", "right", 0.62, "VaultViewModel", "left", 0.62, "assoc",
+         col_gap(0), mult_a="1", mult_b="1")
+
+    # application → domain (межпакетный зазор свободен: дорожка не нужна)
+    link("VaultService", "bottom", 1.00, "Vault", "top", 1.00, "assoc", None,
+         mult_a="1", mult_b="1")
+    link("RecordService", "bottom", 0.50, "VaultRecord", "top", 0.50, "dep", None)
+
+    # domain: композиция и специализации
+    link("Vault", "right", 0.72, "VaultRecord", "left", 0.72, "compose",
+         col_gap(0), mult_a="1", mult_b="0..*")
+    draw_generalizations(page, B("VaultRecord"), [B("WalletRecord"), B("Note")], l_dom - 0.20)
+
+    link_lane("VaultRecord", 0.50, "Category", 0.35, l_dom + 0.22, mult_a="0..*", mult_b="1")
+    link_lane("VaultRecord", 0.28, "TotpSecret", 0.55, l_dom + 0.08, mult_a="0..*", mult_b="0..1")
+    link_lane("Vault", 0.55, "VaultState", 0.55, l_dom - 0.06, mult_a="1", mult_b="1")
+
+    # application → security: левый коридор, чтобы не пересекать домен
+    link("VaultService", "right", 0.40, "CryptoProvider", "right", 0.55, "dep", col_gap(0),
+         lane=l_sec)
+    link("VaultService", "right", 1.10, "Fido2Authenticator", "right", 0.60, "dep",
+         col_gap(0) + 0.08, lane=l_sec, label="assertion",
+         label_pos=(1.30, f_sec - 0.13))
+
+    # реализации интерфейсов
+    link("CryptoProvider", "right", 0.66, "JceCryptoProvider", "left", 0.66, "real",
+         col_gap(0))
+    link("Fido2Authenticator", "right", 0.66, "UsbFido2Authenticator", "left", 0.66, "real",
+         col_gap(2))
+    link("VaultRepository", "right", 0.50, "FileVaultRepository", "left", 0.50, "real",
+         col_gap(1))
+
+    # infrastructure → application: правый коридор листа
+    # обратная связь: сначала поднимаемся в свою полосу, затем идём по её дорожке
+    link("WindowsSessionListener", "left", 0.55, "VaultService", "bottom", 1.05, "assoc",
+         CORR_L3)
+
+    # прямые зависимости между полосами
+    link("BackupService", "bottom", 0.55, "BackupCodec", "top", 0.40, "dep", col_gap(2))
+    link("AutofillService", "bottom", 0.55, "BrowserAutofillAdapter", "top", 0.40, "dep",
+         col_gap(3))
+    link("TotpService", "bottom", 0.55, "TotpSecret", "top", 0.62, "dep", col_gap(4),
+         label="code()", label_pos=(col_gap(4) + 0.30, l_dom + 0.26))
+    link("JceCryptoProvider", "bottom", 0.60, "FileVaultRepository", "top", 0.62, "dep",
+         col_gap(1))
     return page
+
+
+def draw_generalizations(page: Page, parent: Box, children: list[Box], y_trunk: float) -> None:
+    """Общий ствол обобщения: от родителя вверх, затем горизонталь и стрелки вниз."""
+    x_stem = parent.cx - 0.45
+    page.draw_link([(x_stem, parent.y), (x_stem, y_trunk)], kind="plain",
+                   name=(parent_tag(page, parent), "trunk"))
+    page.line([(x_stem, y_trunk), (max(c.cx for c in children), y_trunk)])
+    for child in children:
+        page.draw_link([(child.cx, y_trunk), (child.cx, child.y)], kind="gen",
+                       name=("trunk", "child"))
+        # закрашиваем общий отрезок ствола только один раз
+        page.line([(child.cx, y_trunk), (child.cx, child.y)])
+
+
+def parent_tag(page: Page, box: Box) -> str:
+    for name, candidate in page.nodes.items():
+        if candidate is box:
+            return name
+    return "?"
+
+
+def report(page: Page) -> None:
+    problems = orthoroute.audit(page)
+    print(f"  пересечений связей: {orthoroute.crossings(page)}")
+    if problems:
+        print(f"  ВНИМАНИЕ: {len(problems)} замечаний к трассировке ({page.name}):")
+        for p in problems[:40]:
+            print("   ", p)
+    else:
+        print(f"  трассировка {page.name}: без замечаний")
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     page = class_diagram()
+    report(page)
     write_vsdx(OUT / "Диаграмма классов.vsdx", "Guardian 1.0 — диаграмма классов", [page])
     write_svg(OUT / "Диаграмма классов.svg", page)
     print("class diagram written")
 
     page = components_diagram()
+    report(page)
     write_vsdx(OUT / "Диаграмма компонентов.vsdx", "Guardian 1.0 — диаграмма компонентов", [page])
     write_svg(OUT / "Диаграмма компонентов.svg", page)
     print("components diagram written")
 
     page = deployment_diagram()
+    report(page)
     write_vsdx(OUT / "Диаграмма развертывания.vsdx", "Guardian 1.0 — диаграмма развёртывания", [page])
     write_svg(OUT / "Диаграмма развертывания.svg", page)
     print("deployment diagram written")
@@ -363,143 +501,217 @@ GROUPS = [
 
 
 def components_diagram() -> Page:
+    """Диаграмма компонентов: пять функциональных групп, фасад, внешние системы."""
     page = Page(A3_W, A3_H, "Диаграмма компонентов")
     n_cols = len(GROUPS)
     cw = 2.72
     gap = (15.42 - n_cols * cw) / (n_cols - 1)
     col_xs = [0.56 + i * (cw + gap) for i in range(n_cols)]
     ch = 0.70
-    row_step = 1.12
+    row_step = 1.06
 
-    rows: dict[str, Box] = {}
+    def comp_dir(name: str) -> int:
+        """Колонка, в которой находится компонент."""
+        for gi, (_t, members) in enumerate(GROUPS):
+            if name in members:
+                return gi
+        return 0
 
     # ---------- уровень клиента
-    page.rect(0.36, 0.30, 15.78, 1.02, fill=None, line="#000000", weight=0.0087)
+    page.rect(0.36, 0.30, 15.78, 1.18, fill=None, line="#000000", weight=0.0087)
     page.rect(0.36, 0.30, 2.30, 0.23, fill="#FFFFFF", line="#000000")
-    page.rect(0.36, 0.30, 2.30, 0.23, fill=None, line=None, text="«subsystem» Guardian.Client",
-              size=0.096)
-    component(page, "ui", 1.35, 0.66, 2.45, ch, "GuardianUI (Swing)", fill="#FFFFFF")
-    component(page, "viewmodel", 6.95, 0.66, 2.45, ch, "VaultViewModel", fill="#FFFFFF")
-    note(page, 10.15, 0.50, 5.80,
+    page.rect(0.36, 0.30, 2.30, 0.23, fill=None, line=None,
+              text="«subsystem» Guardian.Client", size=0.096)
+    component(page, "ui", 1.20, 0.66, 2.45, ch, "GuardianUI (Swing)", fill="#FFFFFF")
+    component(page, "viewmodel", 5.60, 0.66, 2.45, ch, "VaultViewModel", fill="#FFFFFF")
+    note(page, 9.60, 0.50, 6.35,
          "Компоненты соответствуют DES-CMP-001: ui зависит только от VaultViewModel,\n"
          "сервисы — от интерфейсов инфраструктуры; конкретные адаптеры подставляются\n"
          "при сборке (инъекция зависимостей).")
 
     # ---------- слой приложения (фасад)
     y_facade = 1.72
-    page.rect(0.36, y_facade, 15.78, 1.30, fill=None, line="#000000", weight=0.0087)
+    page.rect(0.36, y_facade, 15.78, 1.34, fill=None, line="#000000", weight=0.0087)
     page.rect(0.36, y_facade, 3.05, 0.23, fill="#FFFFFF", line="#000000")
     page.rect(0.36, y_facade, 3.05, 0.23, fill=None, line=None,
               text="«subsystem» Guardian.Desktop", size=0.096)
-    component(page, "app", 0.96, y_facade + 0.40, 4.55, ch, "ApplicationServices")
-    note(page, 6.05, y_facade + 0.36, 4.55,
+    component(page, "app", 0.96, y_facade + 0.44, 4.55, ch, "ApplicationServices")
+    note(page, 6.05, y_facade + 0.40, 4.90,
          "Фасад проверяет состояние хранилища\nи маршрутизирует команды. Событие\n"
          "блокировки сеанса (WindowsSessionListener)\nи очистка буфера (ClipboardGuard)\n"
          "вызывают VaultService.lock().")
 
     # ---------- колонки «сервис + его зависимости»
-    y_services = 3.80
-    groups_box: dict[str, list[Box]] = {}
+    y_services = 3.86
     for gi, (title, members) in enumerate(GROUPS):
-        cx = col_xs[gi] + cw / 2
         page.rect(col_xs[gi] - 0.06, y_services - 0.36, cw + 0.10, 0.22, fill=None, line=None,
                   text=title, size=0.096, bold=True, align="left")
-        boxes = []
         for ri, name in enumerate(members):
             y = y_services + ri * row_step
-            boxes.append(component(page, name, col_xs[gi], y, cw, ch, name))
-            page.nodes[name] = boxes[-1]
-        groups_box[title] = boxes
+            page.nodes[name] = component(page, name, col_xs[gi], y, cw, ch, name)
 
-    # ---------- внешние системы: по одной на колонку
-    y_ext = 9.15
+    # ---------- внешние системы (по одной на колонку)
+    y_ext = 9.02
     ext = {}
     for tag, col, w, text in [
-        ("key", 1, 2.86, "«device»\nUSB-ключ FIDO2/WebAuthn"),
-        ("fs", 2, 2.86, "«device»\nФайловая система /\nвнешний накопитель"),
+        ("key", 0, 2.86, "«device»\nUSB-ключ FIDO2/WebAuthn"),
+        ("fs", 1, 2.86, "«device»\nФайловая система /\nвнешний накопитель"),
         ("browser", 3, 2.86, "«system»\nБраузер Windows\n(утверждённый)"),
         ("win", 4, 2.86, "«system»\nWindows 10+\n(сеанс, буфер обмена)"),
     ]:
         x = col_xs[col] + cw / 2 - w / 2
-        page.rect(x, y_ext, w, 1.00, fill="#FFFFFF")
-        page.rect(x, y_ext, w, 1.00, fill=None, line=None, text=text, size=FONT_BODY)
-        ext[tag] = Box(x, y_ext, w, 1.00)
+        page.rect(x, y_ext, w, 0.92, fill="#FFFFFF")
+        page.rect(x, y_ext, w, 0.92, fill=None, line=None, text=text, size=FONT_BODY)
+        ext[tag] = Box(x, y_ext, w, 0.92)
 
     n = page.nodes
 
-    # ---------- связи: клиент → фасад
-    page.connect(n["ui"], n["viewmodel"], kind="assoc", mult_a="1", mult_b="1")
-    page.connect(n["viewmodel"], n["app"], kind="dep", side_a="bottom", side_b="top")
+    def ortho(a: Box, b: Box, *, sa: str, sb: str, stub: float = 0.09,
+              xa: float = 0.0, xb: float = 0.0):
+        """Ортогональная ломаная между гранями двух фигур (xa/xb — сдвиг точки вдоль грани)."""
+        def point(box: Box, side: str, off: float = 0.0) -> tuple[float, float]:
+            if side == "left":
+                return (box.x, box.cy + off)
+            if side == "right":
+                return (box.x + box.w, box.cy + off)
+            if side == "top":
+                return (box.cx + off, box.y)
+            return (box.cx + off, box.y + box.h)
 
-    # ---------- фасад → сервисы (общая шина, без пересечения с подписями колонок)
-    bus_y = y_facade + 1.44
+        sx, sy = point(a, sa, xa)
+        ex, ey = point(b, sb, xb)
+        vx = {"left": -stub, "right": stub, "top": 0.0, "bottom": 0.0}[sa]
+        vy = {"top": -stub, "bottom": stub, "left": 0.0, "right": 0.0}[sa]
+        vxb = {"left": -stub, "right": stub, "top": 0.0, "bottom": 0.0}[sb]
+        vyb = {"top": -stub, "bottom": stub, "left": 0.0, "right": 0.0}[sb]
+        pts = [(sx, sy), (sx + vx, sy + vy)]
+        if sa in ("left", "right") and sb in ("left", "right"):
+            mid = (sx + ex) / 2
+            pts += [(mid, sy + vy), (mid, ey + vyb)]
+        elif sa in ("top", "bottom") and sb in ("top", "bottom"):
+            mid = (sy + ey) / 2
+            pts += [(sx + vx, mid), (ex + vxb, mid)]
+        elif sa in ("left", "right"):
+            pts.append((sx + vx, ey + vyb))
+        else:
+            pts.append((ex + vxb, sy + vy))
+        pts += [(ex + vxb, ey + vyb), (ex, ey)]
+        cleaned = []
+        for p in pts:
+            if not cleaned or abs(cleaned[-1][0] - p[0]) > 1e-4 or abs(cleaned[-1][1] - p[1]) > 1e-4:
+                cleaned.append(p)
+        return cleaned
+
+    # клиент → фасад
+    page.draw_link(ortho(n["ui"], n["viewmodel"], sa="right", sb="left"), kind="assoc",
+                   mult_a="1", mult_b="1", name=("GuardianUI", "VaultViewModel"))
+    page.draw_link(ortho(n["viewmodel"], n["app"], sa="bottom", sb="top"), kind="dep",
+                   name=("VaultViewModel", "ApplicationServices"))
+
+    # фасад → сервисы: общая шина зависимостей
+    bus_y = y_facade + 1.46
     start_x = n["app"].cx
-    page.line([(start_x, n["app"].y + n["app"].h), (start_x, bus_y)], dash=True)
     first = n[GROUPS[0][1][0]].cx
     last = n[GROUPS[-1][1][0]].cx
+    page.line([(start_x, n["app"].y + n["app"].h), (start_x, bus_y)], dash=True)
     page.line([(first, bus_y), (last, bus_y)], dash=True)
-    for gi, (title, members) in enumerate(GROUPS):
+    for title, members in GROUPS:
         svc = n[members[0]]
-        if abs(svc.cx - start_x) > 0.01:
-            page.line([(svc.cx, bus_y), (svc.cx, svc.y)], dash=True)
-            page.arrow_head((svc.cx, svc.y), (svc.cx, bus_y), kind="open")
-        else:
-            page.arrow_head((svc.cx, svc.y), (svc.cx, bus_y), kind="open")
+        page.line([(svc.cx, bus_y), (svc.cx, svc.y)], dash=True)
+        page.arrow_head((svc.cx, svc.y), (svc.cx, bus_y), kind="open")
 
-    # ---------- сервис → его адаптеры
-    page.connect(n["VaultService"], n["JceCryptoProvider"], kind="dep", side_a="bottom",
-                 side_b="top")
-    page.connect(n["VaultService"], n["UsbFido2Authenticator"], kind="dep",
-                 start=(n["VaultService"].x + n["VaultService"].w,
-                        n["VaultService"].y + n["VaultService"].h - 0.22),
-                 end=(n["UsbFido2Authenticator"].x + n["UsbFido2Authenticator"].w,
-                      n["UsbFido2Authenticator"].cy),
-                 ps=[(col_xs[0] + cw + gap / 2, n["VaultService"].y + n["VaultService"].h - 0.22),
-                     (col_xs[0] + cw + gap / 2, n["UsbFido2Authenticator"].cy)])
-    for title, members in GROUPS[1:]:
+    LOLLI = {
+        "JceCryptoProvider": "«ICryptoProvider»",
+        "UsbFido2Authenticator": "«IFido2Authenticator»",
+        "FileVaultRepository": "«IVaultRepository»",
+        "BrowserAutofillAdapter": "«IAutofillTransport»",
+    }
+
+    # сервис → его зависимости (вертикально внутри колонки)
+    for title, members in GROUPS:
         for upper, lower in zip(members, members[1:]):
-            page.connect(n[upper], n[lower], kind="dep", side_a="bottom", side_b="top")
+            if title.startswith("Vault"):
+                continue
+            off = -0.85 if lower in LOLLI else 0.0
+            page.draw_link(ortho(n[upper], n[lower], sa="bottom", sb="top", xa=off, xb=off),
+                           kind="dep", name=(upper, lower))
+    page.draw_link(ortho(n["VaultService"], n["JceCryptoProvider"], sa="bottom", sb="top",
+                         xa=-0.85, xb=-0.85),
+                   kind="dep", name=("VaultService", "JceCryptoProvider"))
+    # второй адаптер той же колонки — связь справа, в обход первого
+    a, b = n["VaultService"], n["UsbFido2Authenticator"]
+    xs = a.x + a.w + 0.16
+    page.draw_link([(a.x + a.w, a.cy), (xs, a.cy), (xs, b.cy), (b.x + b.w, b.cy)],
+                   kind="dep", name=("VaultService", "UsbFido2Authenticator"))
 
-    # ---------- предоставляемые интерфейсы («леденцы») на верхней кромке адаптеров
-    for tag, iface, dx in [
-        ("JceCryptoProvider", "«ICryptoProvider»", -0.62),
-        ("UsbFido2Authenticator", "«IFido2Authenticator»", -0.30),
-        ("FileVaultRepository", "«IVaultRepository»", -0.20),
-        ("BrowserAutofillAdapter", "«IAutofillTransport»", -0.35),
-    ]:
+    # событие блокировки сеанса: слушатель уведомляет VaultService по левому полю
+    wsl = n["WindowsSessionListener"]
+    vs = n["VaultService"]
+    page.draw_link([(wsl.x + wsl.w, wsl.cy), (3.62, wsl.cy), (3.62, vs.cy + 0.20),
+                    (vs.x + vs.w, vs.cy + 0.20)],
+                   kind="dep", name=("WindowsSessionListener", "VaultService"))
+
+    # внешние системы: горизонтальная линия под адаптерами, затем вертикаль вниз
+    # каждая линия идёт от своего адаптера вниз и входит в свой внешний узел сверху;
+    # файловые адаптеры — в общий узел «Файловая система» с разными точками входа
+    def to_external(points, ext_tag: str, label: str, label_at) -> None:
+        page.draw_link(points, kind="assoc", name=(points[0], ext_tag))
+        page.label(label_at[0], label_at[1], label, size=FONT_SMALL, w=2.1)
+
+    key = ext["key"]
+    usb = n["UsbFido2Authenticator"]
+    xu = 0.30
+    to_external([(usb.x, usb.cy), (xu, usb.cy), (xu, key.y + 0.24),
+                 (key.x, key.y + 0.24)],
+                "key", "CTAP2 / HID", (key.x + 0.22, key.y - 0.16))
+
+    fs = ext["fs"]
+    fv = n["FileVaultRepository"]
+    bk = n["BackupCodec"]
+    to_external([(fv.x + 0.55, fv.y + fv.h), (fv.x + 0.55, fs.y - 0.44),
+                 (fs.x + fs.w * 0.30, fs.y - 0.44), (fs.x + fs.w * 0.30, fs.y)],
+                "fs", "файл vault", (fv.x + 0.55 + 0.62, fs.y - 0.52))
+    to_external([(bk.x + 0.60, bk.y + bk.h), (bk.x + 0.60, fs.y - 0.22),
+                 (fs.x + fs.w * 0.74, fs.y - 0.22), (fs.x + fs.w * 0.74, fs.y)],
+                "fs", "файл Guardian", (bk.x - 0.60, fs.y - 0.30))
+
+    br = ext["browser"]
+    ba = n["BrowserAutofillAdapter"]
+    lane_br = br.y - 0.30
+    to_external([(ba.cx, ba.y + ba.h), (ba.cx, lane_br), (br.cx, lane_br), (br.cx, br.y)],
+                "browser", "локальный протокол", (br.cx + 0.80, lane_br - 0.12))
+
+    win = ext["win"]
+    cg = n["ClipboardGuard"]
+    # буфер обмена: линия идёт под рядом внешних узлов и входит в узел Windows слева
+    lane_bottom = 10.04
+    to_external([(cg.x + cg.w, cg.cy - 0.26), (3.48, cg.cy - 0.26), (3.48, lane_bottom),
+                 (win.x - 0.18, lane_bottom), (win.x - 0.18, win.cy), (win.x, win.cy)],
+                "win", "Clipboard API", (win.x + 0.10, win.y + win.h + 0.12))
+
+    # предоставляемые интерфейсы («леденцы»)
+    for tag, iface in LOLLI.items():
         b = n[tag]
-        bx = b.cx + dx
-        lollipop(page, bx, b.y + 0.02, bx, b.y - 0.14, None, r=0.075)
-        page.label(bx + 1.02, b.y - 0.25, iface, size=FONT_SMALL, w=1.80)
+        bx = b.x + 1.62
+        lollipop(page, bx, b.y + 0.02, bx, b.y - 0.13, None, r=0.075)
+        page.label(bx + 0.14, b.y - 0.185, iface, size=FONT_SMALL, w=1.05, align="left")
 
-    # ---------- связи с внешними системами
-    page.connect(n["UsbFido2Authenticator"], ext["key"], kind="assoc", side_a="bottom",
-                 side_b="top", label="CTAP2/HID", label_pos=(4.30, 8.98))
-    page.connect(n["FileVaultRepository"], ext["fs"], kind="assoc", side_a="bottom", side_b="top",
-                 label="файл vault", label_pos=(7.55, 8.86))
-    page.connect(n["BackupCodec"], ext["fs"], kind="assoc", side_a="bottom", side_b="top",
-                 ps=[(n["BackupCodec"].cx, 8.62), (ext["fs"].x + ext["fs"].w - 0.55, 8.62)],
-                 label="файл Guardian", label_pos=(10.30, 8.48))
-    page.connect(n["BrowserAutofillAdapter"], ext["browser"], kind="assoc", side_a="bottom",
-                 side_b="top", label="локальный протокол", label_pos=(12.10, 8.86))
-    page.connect(n["ClipboardGuard"], ext["win"], kind="assoc", side_a="bottom", side_b="top",
-                 label="Clipboard API", label_pos=(14.90, 8.86))
     # ---------- условные обозначения
-    page.rect(0.40, 10.30, 9.40, 1.02, fill=None, line="#000000", weight=0.0087)
-    page.rect(0.40, 10.30, 1.75, 0.23, fill="#FFFFFF", line="#000000")
-    page.rect(0.40, 10.30, 1.75, 0.23, fill=None, line=None, text="Условные обозначения",
+    page.rect(0.40, 10.12, 9.40, 1.02, fill=None, line="#000000", weight=0.0087)
+    page.rect(0.40, 10.12, 1.75, 0.23, fill="#FFFFFF", line="#000000")
+    page.rect(0.40, 10.12, 1.75, 0.23, fill=None, line=None, text="Условные обозначения",
               size=0.096)
-    page.rect(0.65, 10.65, 0.45, 0.30, fill="#FFFFFF", line="#000000", weight=0.0087)
-    page.rect(0.42, 10.72, 0.12, 0.07, fill="#FFFFFF", line="#000000", weight=0.0087)
-    page.rect(0.42, 10.86, 0.12, 0.07, fill="#FFFFFF", line="#000000", weight=0.0087)
-    page.rect(1.20, 10.63, 3.10, 0.36, fill=None, line=None,
+    page.rect(0.65, 10.47, 0.45, 0.30, fill="#FFFFFF", line="#000000", weight=0.0087)
+    page.rect(0.42, 10.54, 0.12, 0.07, fill="#FFFFFF", line="#000000", weight=0.0087)
+    page.rect(0.42, 10.68, 0.12, 0.07, fill="#FFFFFF", line="#000000", weight=0.0087)
+    page.rect(1.20, 10.45, 3.10, 0.36, fill=None, line=None,
               text="«component» — компонент; зависимости показаны\nпунктирной стрелкой", size=FONT_SMALL,
               align="left")
-    page.circle(0.85, 11.12, 0.065)
-    page.line([(0.85, 11.05), (0.85, 10.98)])
-    page.rect(1.20, 11.02, 3.10, 0.22, fill=None, line=None,
+    page.circle(0.85, 10.94, 0.065)
+    page.line([(0.85, 10.87), (0.85, 10.80)])
+    page.rect(1.20, 10.84, 3.10, 0.22, fill=None, line=None,
               text="предоставляемый интерфейс («леденец»)", size=FONT_SMALL, align="left")
-    page.rect(4.55, 10.62, 5.05, 0.60, fill=None, line=None,
+    page.rect(4.55, 10.44, 5.05, 0.60, fill=None, line=None,
               text="«subsystem» — подсистема (уровень развёртывания логики);\n"
                    "«device»/«system» — внешние узлы, с которыми компоненты\n"
                    "взаимодействуют через локальные интерфейсы Windows.",
@@ -588,7 +800,17 @@ def deployment_diagram() -> Page:
 
     # ------------------------------------------------ линии связи с протоколами
     def link(a, b, label, pos, *mid):
-        page.line([a, *mid, b])
+        """Ортогональная линия связи: горизонталь — вертикаль — горизонталь."""
+        x1, y1 = a
+        x2, y2 = b
+        if mid:
+            points = [a, *mid, b]
+        elif abs(y1 - y2) < 1e-6:
+            points = [a, b]
+        else:
+            xm = (x1 + x2) / 2
+            points = [a, (xm, y1), (xm, y2), b]
+        page.line(points)
         page.label(pos[0], pos[1], label, size=FONT_SMALL, w=2.5)
 
     link((ws_x + ws_w, ws_y + 1.45), (ex_x, 1.62), "«USB HID / CTAP2»", (11.10, 1.28))
