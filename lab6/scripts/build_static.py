@@ -239,6 +239,7 @@ def class_diagram() -> Page:
     Заголовок пакета — «ушко» в левом верхнем углу: кромка полосы свободна для связей.
     """
     page = Page(A3_W, A3_H, "Диаграмма классов")
+    page.sheet_frame()   # рамка листа, как в шаблоне Visio
     tops: list[tuple[float, float, float]] = []
     y = 0.26
     for idx, (title, items) in enumerate(BANDS):
@@ -391,7 +392,7 @@ def class_diagram() -> Page:
     # application → infrastructure: порт хранилища (левое поле листа, под полосами)
     vs, repo = B("VaultService"), B("VaultRepository")
     draw("VaultService", "VaultRepository",
-         [(vs.x, vs.y + 0.62), (0.16, vs.y + 0.62), (0.16, f_inf - 0.10),
+         [(vs.x, vs.y + 0.62), (0.20, vs.y + 0.62), (0.20, f_inf - 0.10),
           (repo.cx, f_inf - 0.10), (repo.cx, repo.y)], "dep")
 
     # infrastructure → application: блокировка сеанса закрывает хранилище
@@ -482,6 +483,7 @@ GROUPS = [
 def components_diagram() -> Page:
     """Диаграмма компонентов: пять функциональных групп, фасад, внешние системы."""
     page = Page(A3_W, A3_H, "Диаграмма компонентов")
+    page.sheet_frame()   # рамка листа, как в шаблоне Visio
     n_cols = len(GROUPS)
     cw = 2.72
     gap = (15.42 - n_cols * cw) / (n_cols - 1)
@@ -702,6 +704,7 @@ def components_diagram() -> Page:
 # =========================================================== диаграмма развёртывания
 def deployment_diagram() -> Page:
     page = Page(A3_W, A3_H, "Диаграмма развёртывания")
+    page.sheet_frame()   # рамка листа, как в шаблоне Visio
     D = 0.20
 
     # ------------------------------------------------ рабочая станция

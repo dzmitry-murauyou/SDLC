@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="420.00mm" height="297.00mm" viewBox="0 0 1587.40 1122.52" font-family="DejaVu Sans">
 <rect x="0" y="0" width="1587.40" height="1122.52" fill="#ffffff"/>
+<rect x="11.52" y="11.52" width="1564.36" height="1099.48" rx="0.00" fill="none" stroke="#000000" stroke-width="1.13"/>
 <rect x="30.72" y="24.96" width="1523.52" height="164.57" rx="0.00" fill="none" stroke="#000000" stroke-width="1.00"/>
 <rect x="30.72" y="24.96" width="184.70" height="21.12" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="0.84"/>
 <text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="123.07" y="38.98">«package» ui — представление</tspan></text>
@@ -223,9 +224,9 @@
 <polyline points="228.48,355.30 264.96,355.30 264.96,246.14 927.36,246.14 927.36,773.76 987.84,773.76 987.84,795.74" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
 <polyline points="982.76,784.34 987.84,795.74 992.92,784.34" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
 <rect x="882.24" y="727.48" width="211.20" height="17.48" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="10.18" fill="#000000" text-anchor="middle"><tspan x="987.84" y="740.04">assertion</tspan></text>
-<polyline points="57.60,320.09 15.36,320.09 15.36,907.80 363.84,907.80 363.84,961.56" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="57.60,320.09 19.20,320.09 19.20,907.80 363.84,907.80 363.84,961.56" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
 <polyline points="358.76,950.16 363.84,961.56 368.92,950.16" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
-<polyline points="57.60,997.25 5.76,997.25 5.76,366.82 57.60,366.82" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="57.60,997.25 44.16,997.25 44.16,1071.36 687.36,1071.36 687.36,735.36 44.16,735.36 44.16,366.82 57.60,366.82" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
 <polyline points="46.20,371.89 57.60,366.82 46.20,361.74" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
 <rect x="-14.40" y="728.44" width="211.20" height="17.48" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="10.18" fill="#000000" text-anchor="middle"><tspan x="91.20" y="741.00">lock()</tspan></text>
 </svg>
