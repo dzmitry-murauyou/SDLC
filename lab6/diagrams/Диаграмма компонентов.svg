@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420.00mm" height="297.00mm" viewBox="0 0 1587.40 1122.52" font-family="DejaVu Sans">
+<rect x="0" y="0" width="1587.40" height="1122.52" fill="#ffffff"/>
+<rect x="34.56" y="28.80" width="1514.88" height="97.92" rx="0.00" fill="none" stroke="#000000" stroke-width="0.84"/>
+<rect x="34.56" y="28.80" width="220.80" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="144.96" y="43.30">«subsystem» Guardian.Client</tspan></text>
+<rect x="129.60" y="63.36" width="235.20" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="120.00" y="78.14" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="120.00" y="111.74" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="247.20" y="82.58">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="247.20" y="109.11">GuardianUI (Swing)</tspan></text>
+<rect x="667.20" y="63.36" width="235.20" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="657.60" y="78.14" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="657.60" y="111.74" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="784.80" y="82.58">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="784.80" y="109.11">VaultViewModel</tspan></text>
+<polygon points="974.40,48.00 1513.92,48.00 1531.20,65.28 1531.20,108.70 974.40,108.70" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1513.92,48.00 1513.92,65.28 1531.20,65.28" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="984.00" y="67.70">Компоненты соответствуют DES-CMP-001: ui зависит только от VaultViewModel,</tspan><tspan x="984.00" y="82.49">сервисы — от интерфейсов инфраструктуры; конкретные адаптеры подставляются</tspan><tspan x="984.00" y="97.29">при сборке (инъекция зависимостей).</tspan></text>
+<rect x="34.56" y="165.12" width="1514.88" height="124.80" rx="0.00" fill="none" stroke="#000000" stroke-width="0.84"/>
+<rect x="34.56" y="165.12" width="292.80" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="180.96" y="179.62">«subsystem» Guardian.Desktop</tspan></text>
+<rect x="92.16" y="203.52" width="436.80" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="82.56" y="218.30" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="82.56" y="251.90" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="310.56" y="222.74">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="310.56" y="249.27">ApplicationServices</tspan></text>
+<polygon points="580.80,199.68 1000.32,199.68 1017.60,216.96 1017.60,289.97 580.80,289.97" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1000.32,199.68 1000.32,216.96 1017.60,216.96" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="590.40" y="219.38">Фасад проверяет состояние хранилища</tspan><tspan x="590.40" y="234.17">и маршрутизирует команды. Событие</tspan><tspan x="590.40" y="248.97">блокировки сеанса (WindowsSessionListener)</tspan><tspan x="590.40" y="263.76">и очистка буфера (ClipboardGuard)</tspan><tspan x="590.40" y="278.55">вызывают VaultService.lock().</tspan></text>
+<text font-size="9.22" fill="#000000" text-anchor="start" font-weight="bold"><tspan x="52.80" y="344.26">Vault, MFA и блокировка</tspan></text>
+<rect x="53.76" y="364.80" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="379.58" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="413.18" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="184.32" y="384.02">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="184.32" y="410.55">VaultService</tspan></text>
+<rect x="53.76" y="472.32" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="487.10" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="520.70" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="184.32" y="491.54">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="184.32" y="518.07">JceCryptoProvider</tspan></text>
+<rect x="53.76" y="579.84" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="594.62" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="628.22" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="184.32" y="599.06">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="184.32" y="625.59">UsbFido2Authenticator</tspan></text>
+<rect x="53.76" y="687.36" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="702.14" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="735.74" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="184.32" y="706.58">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="184.32" y="733.11">WindowsSessionListener</tspan></text>
+<rect x="53.76" y="794.88" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="809.66" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="44.16" y="843.26" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="184.32" y="814.10">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="184.32" y="840.63">ClipboardGuard</tspan></text>
+<text font-size="9.22" fill="#000000" text-anchor="start" font-weight="bold"><tspan x="357.60" y="344.26">Записи и хранение</tspan></text>
+<rect x="358.56" y="364.80" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="348.96" y="379.58" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="348.96" y="413.18" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="489.12" y="384.02">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="489.12" y="410.55">RecordService</tspan></text>
+<rect x="358.56" y="472.32" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="348.96" y="487.10" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="348.96" y="520.70" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="489.12" y="491.54">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="489.12" y="518.07">FileVaultRepository</tspan></text>
+<text font-size="9.22" fill="#000000" text-anchor="start" font-weight="bold"><tspan x="662.40" y="344.26">Резервное копирование</tspan></text>
+<rect x="663.36" y="364.80" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="653.76" y="379.58" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="653.76" y="413.18" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="793.92" y="384.02">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="793.92" y="410.55">BackupService</tspan></text>
+<rect x="663.36" y="472.32" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="653.76" y="487.10" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="653.76" y="520.70" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="793.92" y="491.54">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="793.92" y="518.07">BackupCodec</tspan></text>
+<text font-size="9.22" fill="#000000" text-anchor="start" font-weight="bold"><tspan x="967.20" y="344.26">Автозаполнение</tspan></text>
+<rect x="968.16" y="364.80" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="958.56" y="379.58" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="958.56" y="413.18" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="1098.72" y="384.02">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1098.72" y="410.55">AutofillService</tspan></text>
+<rect x="968.16" y="472.32" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="958.56" y="487.10" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="958.56" y="520.70" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="1098.72" y="491.54">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1098.72" y="518.07">BrowserAutofillAdapter</tspan></text>
+<text font-size="9.22" fill="#000000" text-anchor="start" font-weight="bold"><tspan x="1272.00" y="344.26">TOTP и генератор</tspan></text>
+<rect x="1272.96" y="364.80" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="1263.36" y="379.58" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="1263.36" y="413.18" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="1403.52" y="384.02">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1403.52" y="410.55">TotpService</tspan></text>
+<rect x="1272.96" y="472.32" width="261.12" height="67.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="1263.36" y="487.10" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="1263.36" y="520.70" width="19.20" height="12.48" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="1403.52" y="491.54">«component»</tspan></text>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1403.52" y="518.07">PasswordGenerator</tspan></text>
+<rect x="351.84" y="878.40" width="274.56" height="96.00" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="489.12" y="922.66">«device»</tspan><tspan x="489.12" y="939.64">USB-ключ FIDO2/WebAuthn</tspan></text>
+<rect x="656.64" y="878.40" width="274.56" height="96.00" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="793.92" y="914.17">«device»</tspan><tspan x="793.92" y="931.15">Файловая система /</tspan><tspan x="793.92" y="948.14">внешний накопитель</tspan></text>
+<rect x="961.44" y="878.40" width="274.56" height="96.00" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1098.72" y="914.17">«system»</tspan><tspan x="1098.72" y="931.15">Браузер Windows</tspan><tspan x="1098.72" y="948.14">(утверждённый)</tspan></text>
+<rect x="1266.24" y="878.40" width="274.56" height="96.00" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1403.52" y="914.17">«system»</tspan><tspan x="1403.52" y="931.15">Windows 10+</tspan><tspan x="1403.52" y="948.14">(сеанс, буфер обмена)</tspan></text>
+<polyline points="364.80,96.96 667.20,96.96" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="655.80,102.04 667.20,96.96 655.80,91.88" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="337.92" y="73.24" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="381.12" y="86.70">1</tspan></text>
+<rect x="607.68" y="73.24" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="650.88" y="86.70">1</tspan></text>
+<polyline points="784.80,130.56 310.56,203.52" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="321.06,196.77 310.56,203.52 322.60,206.80" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="310.56,270.72 310.56,303.36" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="184.32,303.36 1403.52,303.36" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="184.32,303.36 184.32,364.80" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="179.24,353.40 184.32,364.80 189.40,353.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="489.12,303.36 489.12,364.80" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="484.04,353.40 489.12,364.80 494.20,353.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="793.92,303.36 793.92,364.80" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="788.84,353.40 793.92,364.80 799.00,353.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1098.72,303.36 1098.72,364.80" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="1093.64,353.40 1098.72,364.80 1103.80,353.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1403.52,303.36 1403.52,364.80" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="1398.44,353.40 1403.52,364.80 1408.60,353.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="184.32,432.00 184.32,472.32" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="179.24,460.92 184.32,472.32 189.40,460.92" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="314.88,410.88 336.72,410.88 336.72,613.44 314.88,613.44" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="326.28,608.36 314.88,613.44 326.28,618.52" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="489.12,432.00 489.12,472.32" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="484.04,460.92 489.12,472.32 494.20,460.92" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="793.92,432.00 793.92,472.32" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="788.84,460.92 793.92,472.32 799.00,460.92" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1098.72,432.00 1098.72,472.32" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="1093.64,460.92 1098.72,472.32 1103.80,460.92" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1403.52,432.00 1403.52,472.32" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="1398.44,460.92 1403.52,472.32 1408.60,460.92" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="124.80,474.24 124.80,458.88" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<circle cx="124.80" cy="458.88" r="7.20" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="136.32" y="439.00" width="172.80" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="222.72" y="452.46">«ICryptoProvider»</tspan></text>
+<polyline points="155.52,581.76 155.52,566.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<circle cx="155.52" cy="566.40" r="7.20" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="167.04" y="546.52" width="172.80" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="253.44" y="559.98">«IFido2Authenticator»</tspan></text>
+<polyline points="469.92,474.24 469.92,458.88" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<circle cx="469.92" cy="458.88" r="7.20" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="481.44" y="439.00" width="172.80" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="567.84" y="452.46">«IVaultRepository»</tspan></text>
+<polyline points="1065.12,474.24 1065.12,458.88" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<circle cx="1065.12" cy="458.88" r="7.20" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="1076.64" y="439.00" width="172.80" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1163.04" y="452.46">«IAutofillTransport»</tspan></text>
+<polyline points="184.32,647.04 489.12,878.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="476.97,875.55 489.12,878.40 483.11,867.46" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="307.20" y="852.76" width="211.20" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="412.80" y="866.22">CTAP2/HID</tspan></text>
+<polyline points="489.12,539.52 793.92,878.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="782.52,873.32 793.92,878.40 790.07,866.53" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="619.20" y="841.24" width="211.20" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="724.80" y="854.70">файл vault</tspan></text>
+<polyline points="793.92,539.52 793.92,827.52 878.40,827.52 793.92,878.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="801.07,868.17 793.92,878.40 806.31,876.87" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="883.20" y="804.76" width="211.20" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="988.80" y="818.22">файл Guardian</tspan></text>
+<polyline points="1098.72,539.52 1098.72,878.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1093.64,867.00 1098.72,878.40 1103.80,867.00" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="1056.00" y="841.24" width="211.20" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1161.60" y="854.70">локальный протокол</tspan></text>
+<polyline points="184.32,862.08 1403.52,878.40" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1392.05,883.32 1403.52,878.40 1392.19,873.17" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="1324.80" y="841.24" width="211.20" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1430.40" y="854.70">Clipboard API</tspan></text>
+<rect x="38.40" y="988.80" width="902.40" height="97.92" rx="0.00" fill="none" stroke="#000000" stroke-width="0.84"/>
+<rect x="38.40" y="988.80" width="168.00" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="122.40" y="1003.30">Условные обозначения</tspan></text>
+<rect x="62.40" y="1022.40" width="43.20" height="28.80" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="0.84"/>
+<rect x="40.32" y="1029.12" width="11.52" height="6.72" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="0.84"/>
+<rect x="40.32" y="1042.56" width="11.52" height="6.72" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="0.84"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="120.00" y="1034.51">«component» — компонент; зависимости показаны</tspan><tspan x="120.00" y="1049.30">пунктирной стрелкой</tspan></text>
+<circle cx="81.60" cy="1067.52" r="6.24" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<polyline points="81.60,1060.80 81.60,1054.08" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="120.00" y="1072.62">предоставляемый интерфейс («леденец»)</tspan></text>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="441.60" y="1037.67">«subsystem» — подсистема (уровень развёртывания логики);</tspan><tspan x="441.60" y="1052.46">«device»/«system» — внешние узлы, с которыми компоненты</tspan><tspan x="441.60" y="1067.26">взаимодействуют через локальные интерфейсы Windows.</tspan></text>
+</svg>

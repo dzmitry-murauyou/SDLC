@@ -1,0 +1,13 @@
+{
+  "name": "guardian-lab6-diagrams",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Сборка статических UML-диаграмм Guardian (ЛР №6): VSDX + SVG/PNG/PDF",
+  "scripts": {
+    "build": "python3 build_static.py && python3 render_previews.py"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "dejavu-fonts-ttf": "^2.37.3"
+  }
+}

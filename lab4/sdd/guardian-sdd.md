@@ -11,6 +11,7 @@
 | Автор | Дата | Причина | Версия |
 |---|---|---|---|
 | Исполнитель | 2026-11-06 | Первичная проектная структура на основе согласованного SRS Guardian | 0.1 |
+| Исполнитель | 2026-12-06 | Добавлены статические представления DES-STAT-CLASS-001, DES-STAT-CMP-001, DES-STAT-DEP-001 (ЛР №6) и ADR-0005 | 0.2 |
 
 ## 1. Введение
 
@@ -48,7 +49,7 @@ Guardian — локальное настольное приложение на J
 
 ### 1.5 Обзор документа
 
-Раздел 2 фиксирует задачи стейкхолдеров и выбранные архитектурные точки зрения. Раздел 3 содержит проектные представления и трассировку к SRS. Раздел 4 ссылается на ADR, а раздел 5 перечисляет открытые решения и ограничения. Этот документ является проектом: решения со статусом proposed требуют подтверждения до реализации соответствующих частей.
+Раздел 2 фиксирует задачи стейкхолдеров и выбранные архитектурные точки зрения. Раздел 3 содержит проектные представления и трассировку к SRS; подразделы 3.8–3.10 описывают статические UML-представления ЛР №6. Раздел 4 ссылается на ADR, а раздел 5 перечисляет открытые решения и ограничения. Этот документ является проектом: решения со статусом proposed требуют подтверждения до реализации соответствующих частей.
 
 ## 2. Обзор дизайна
 
@@ -193,12 +194,66 @@ UC-11 о регистрации запасного FIDO2-ключа описан
 
 **Трассировка:** DES-CTX-001, DES-CMP-001, DES-INT-001, DES-ALG-001; ADR-0002, ADR-0003, ADR-0004.
 
+### 3.8 Статическая структура классов (DES-STAT-CLASS-001)
+
+Представление фиксирует типы Guardian 1.0 и допустимые направления зависимостей между слоями модульного монолита (ADR-0001). Диаграмма выполнена в Visio по шаблону ЛР №6: [`Диаграмма классов.vsdx`](../../lab6/diagrams/Диаграмма%20классов.vsdx), векторная копия — [`Диаграмма классов.svg`](../../lab6/diagrams/Диаграмма%20классов.svg), печатная — [`Диаграмма классов.pdf`](../../lab6/diagrams/Диаграмма%20классов.pdf). Обоснование состава и правил — ADR-0005.
+
+| Слой | Типы | Ответственность и правило зависимости |
+|---|---|---|
+| `ui` | `MainWindow`, `VaultViewModel` | Русскоязычное представление и команды; зависит только от `application`; секреты получает как `Secret` и не журналирует их (REQ-INT-001). |
+| `application` | `VaultService`, `RecordService`, `BackupService`, `AutofillService`, `TotpService`, `TotpGenerator`, `PasswordGenerator` | Сценарии и проверка состояния Vault; зависит от `domain`, портов `security`/`infrastructure`; криптопримитивов не содержит. |
+| `domain` | `Vault`, `VaultRecord`, `WalletRecord`, `Note`, `Category`, `TotpSecret`, `Origin`, `Secret`, `RecordId`, `RecordKind`, `VaultState`, `RecordView` | Модель предметной области без зависимостей от инфраструктуры; `Secret` владеет стиранием значения (REQ-SEC-006). |
+| `security` | `CryptoProvider`, `JceCryptoProvider`, `Fido2Authenticator`, `UsbFido2Authenticator`, `MasterPasswordVerifier` | Единственная точка вызова криптобиблиотеки (ADR-0002); интерфейсы стабильны, параметры выбирает реализация. |
+| `infrastructure` | `WindowsSessionListener`, `VaultRepository`, `FileVaultRepository`, `BackupCodec`, `ClipboardGuard`, `BrowserAutofillAdapter` | Платформенные и файловые адаптеры, реализующие порты верхних слоёв (REQ-PORT-001). |
+
+Ключевые отношения: композиция `Vault 1 — * VaultRecord`; специализации `WalletRecord` и `Note` от `VaultRecord`; `Vault` содержит `VaultState` (перечисление `NOT_CREATED`, `SETUP_PENDING`, `LOCKED`, `AUTHENTICATING`, `UNLOCKED`, `LOCKING`); `VaultRecord` агрегирует `Origin`, `Category`, `Secret` и `TotpSecret`; `VaultService` зависит от интерфейсов `VaultRepository` и `CryptoProvider`, а `FileVaultRepository` и `JceCryptoProvider` их реализуют (инверсия зависимостей); `AutofillService` проверяет `Origin` перед передачей полей в `BrowserAutofillAdapter`.
+
+Правило слоёв проверяется по исходному коду учебной реализации `lab6/src/main/java/com/guardian`: пакет `domain` не импортирует `security`, `infrastructure` и `application`; `ui`/`cli` не обращаются к файлам и JCE напрямую.
+
+**Трассировка:** REQ-FUNC-001–012, REQ-SEC-001–006, REQ-REL-001–002, REQ-INT-001–004, REQ-PORT-001; ADR-0001, ADR-0002, ADR-0003, ADR-0005.
+
+### 3.9 Статическая структура компонентов (DES-STAT-CMP-001)
+
+Представление уточняет §3.2: компоненты, их предоставляемые интерфейсы и внешние системы. Диаграмма: [`Диаграмма компонентов.vsdx`](../../lab6/diagrams/Диаграмма%20компонентов.vsdx), копии — `.svg` / `.pdf` в том же каталоге.
+
+| Группа | Компоненты | Предоставляемый интерфейс | Внешняя зависимость |
+|---|---|---|---|
+| Клиентская подсистема | `GuardianUI (Swing)`, `VaultViewModel` | — | Пользователь |
+| Фасад сценариев | `ApplicationServices` | — (единая точка входа UI) | — |
+| Vault и MFA | `VaultService`, `JceCryptoProvider`, `UsbFido2Authenticator`, `WindowsSessionListener`, `ClipboardGuard` | `ICryptoProvider`, `IFido2Authenticator` | USB-ключ (CTAP2/HID), Win32 API сеанса и буфера |
+| Записи | `RecordService`, `FileVaultRepository` | `IVaultRepository` | Файл `vault.gvault` |
+| Резервное копирование | `BackupService`, `BackupCodec` | — | Файл `backup-*.gvb` на внешнем носителе |
+| Автозаполнение | `AutofillService`, `BrowserAutofillAdapter` | `IAutofillTransport` | Утверждённый браузер Windows |
+| TOTP и пароли | `TotpService`, `PasswordGenerator` | — | — |
+
+UI связан с фасадом через пунктирную шину: сценарии не вызывают сервисы напрямую, поэтому проверка состояния Vault выполняется в одном месте. Обратные связи блокировки (`WindowsSessionListener` и `ClipboardGuard` вызывают `VaultService.lock()`) показаны примечанием, чтобы направление зависимостей на диаграмме оставалось однонаправленным.
+
+**Трассировка:** REQ-FUNC-001–012, REQ-SEC-003–006, REQ-REL-001–002, REQ-INT-001–004; DES-CMP-001, ADR-0001, ADR-0005.
+
+### 3.10 Статическая структура развёртывания (DES-STAT-DEP-001)
+
+Уточняет §3.6 физическими узлами и размещёнными артефактами. Диаграмма: [`Диаграмма развертывания.vsdx`](../../lab6/diagrams/Диаграмма%20развертывания.vsdx), копии — `.svg` / `.pdf`.
+
+| Узел | Тип | Содержимое |
+|---|---|---|
+| Рабочая станция пользователя (Windows 10+) | `device` | `executionEnvironment` JRE 21 (Temurin LTS) с `artifact` Guardian.jar — модульный монолит (пакеты `ui`, `application`, `security`, `infrastructure`) |
+| Локальный диск NTFS | `device` | `vault.gvault` (шифрованное хранилище), `backup-*.gvb` (резервная копия) |
+| USB-ключ FIDO2/WebAuthn | внешний `device` | Второй фактор; протокол «USB HID / CTAP2» |
+| Браузер Windows | внешний `device` | Автозаполнение через локальный протокол |
+| Внешний накопитель | внешний `device` | Перенос резервной копии |
+| Windows: сеанс и буфер | внешний `system` | Win32 API блокировки сеанса и Clipboard API |
+
+Серверные узлы и сетевые соединения на диаграмме отсутствуют: это соответствует локальной архитектуре и REQ-AVAIL-001. Один артефакт `Guardian.jar` на один узел фиксирует решение ADR-0001 и требование REQ-BUILD-001; смена UI-технологии или добавление серверной синхронизации потребует пересмотра диаграммы.
+
+**Трассировка:** CON-01–02, CON-11; REQ-BUILD-001, REQ-INST-001, REQ-PORT-001, REQ-AVAIL-001, REQ-FUNC-008; DES-DEP-001, ADR-0001, ADR-0005.
+
 ## 4. Решения
 
 - [ADR-0001 — модульная архитектура настольного приложения](../adr/0001-modular-desktop-architecture.md) — статус proposed до рассмотрения заказчиком/техническим руководителем.
 - [ADR-0002 — криптографические библиотеки и контроль выбора алгоритмов](../adr/0002-cryptography-selection-gate.md) — статус proposed; фактические алгоритмы и параметры не утверждены.
 - [ADR-0003 — внутренняя модель данных криптокошелька](../adr/0003-wallet-data-integration.md) — статус proposed; выбор между типом записи и отдельным модулем отложен.
 - [ADR-0004 — набор динамических UML-представлений и трассировка](../adr/0004-uml-dynamic-behavior.md) — метод моделирования принят для учебной документации; он не меняет продуктовый SRS.
+- [ADR-0005 — статические UML-представления Guardian](../adr/0005-static-uml-views.md) — состав из трёх представлений, правила слоёв и механизм сборки диаграмм в Visio.
 
 ## 5. Приложения
 
@@ -229,3 +284,6 @@ UC-11 о регистрации запасного FIDO2-ключа описан
 | DES-DYN-ACT-001 | REQ-FUNC-001, 009–012; REQ-SEC-002–004, 006 |
 | DES-DYN-STATE-001 | REQ-FUNC-001, 009–010; REQ-SEC-003 |
 | DES-DYN-SEQ-001 | REQ-FUNC-001, 010; REQ-SEC-001–002 |
+| DES-STAT-CLASS-001 | REQ-FUNC-001–012; REQ-SEC-001–006; REQ-REL-001–002; REQ-INT-001–004; REQ-PORT-001 |
+| DES-STAT-CMP-001 | REQ-FUNC-001–012; REQ-SEC-003–006; REQ-REL-001–002; REQ-INT-001–004 |
+| DES-STAT-DEP-001 | CON-01–02, CON-11; REQ-BUILD-001; REQ-INST-001; REQ-PORT-001; REQ-AVAIL-001; REQ-FUNC-008 |

@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420.00mm" height="297.00mm" viewBox="0 0 1587.40 1122.52" font-family="DejaVu Sans">
+<rect x="0" y="0" width="1587.40" height="1122.52" fill="#ffffff"/>
+<rect x="30.72" y="49.92" width="1523.52" height="200.53" rx="0.00" fill="none" stroke="#000000" stroke-width="1.00"/>
+<rect x="30.72" y="27.84" width="168.00" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.41" fill="#000000" text-anchor="middle"><tspan x="114.72" y="42.41">«package» ui — представление</tspan></text>
+<rect x="57.60" y="54.72" width="182.40" height="173.95" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="148.80" y="77.84">MainWindow</tspan></text>
+<polyline points="57.60,86.77 240.00,86.77" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="106.73">- owner: VaultViewModel</tspan><tspan x="62.40" y="123.71">- state: WindowState</tspan></text>
+<polyline points="57.60,132.25 240.00,132.25" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="152.21">+ onUnlockRequested():</tspan><tspan x="62.40" y="169.20">void</tspan><tspan x="62.40" y="186.18">+ onLockRequested()</tspan><tspan x="62.40" y="203.16">+ render(v: VaultView):</tspan><tspan x="62.40" y="220.14">void</tspan></text>
+<rect x="268.80" y="54.72" width="182.40" height="190.93" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="360.00" y="77.84">VaultViewModel</tspan></text>
+<polyline points="268.80,86.77 451.20,86.77" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="106.73">- records:</tspan><tspan x="273.60" y="123.71">List&lt;RecordView&gt;</tspan><tspan x="273.60" y="140.69">- selected: RecordView</tspan><tspan x="273.60" y="157.68">- state: VaultState</tspan></text>
+<polyline points="268.80,166.21 451.20,166.21" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="186.18">+ unlock(pwd: char[]):</tspan><tspan x="273.60" y="203.16">void</tspan><tspan x="273.60" y="220.14">+ lock(): void</tspan><tspan x="273.60" y="237.12">+ reveal(id): Secret</tspan></text>
+<rect x="30.72" y="275.41" width="1523.52" height="183.55" rx="0.00" fill="none" stroke="#000000" stroke-width="1.00"/>
+<rect x="30.72" y="253.33" width="235.39" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.41" fill="#000000" text-anchor="middle"><tspan x="148.42" y="267.90">«package» application — сервисы приложения</tspan></text>
+<rect x="57.60" y="280.21" width="182.40" height="173.95" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="148.80" y="303.33">VaultService</tspan></text>
+<polyline points="57.60,312.26 240.00,312.26" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="332.23">- vault: Vault</tspan><tspan x="62.40" y="349.21">- state: VaultState</tspan><tspan x="62.40" y="366.19">- repo: VaultRepository</tspan></text>
+<polyline points="57.60,374.72 240.00,374.72" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="394.69">+ create(pwd: char[]):</tspan><tspan x="62.40" y="411.67">void</tspan><tspan x="62.40" y="428.65">+ unlock(pwd, a): void</tspan><tspan x="62.40" y="445.63">+ lock(): void</tspan></text>
+<rect x="268.80" y="280.21" width="182.40" height="156.97" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="360.00" y="303.33">RecordService</tspan></text>
+<polyline points="268.80,312.26 451.20,312.26" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="332.23">- vault: Vault</tspan><tspan x="273.60" y="349.21">- audit: AuditLog</tspan></text>
+<polyline points="268.80,357.74 451.20,357.74" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="377.71">+ create(d): RecordId</tspan><tspan x="273.60" y="394.69">+ update(id, d): void</tspan><tspan x="273.60" y="411.67">+ find(q):</tspan><tspan x="273.60" y="428.65">List&lt;VaultRecord&gt;</tspan></text>
+<rect x="480.00" y="280.21" width="182.40" height="123.01" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="571.20" y="303.33">BackupService</tspan></text>
+<polyline points="480.00,312.26 662.40,312.26" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="484.80" y="332.23">- codec: BackupCodec</tspan><tspan x="484.80" y="349.21">- vault: Vault</tspan></text>
+<polyline points="480.00,357.74 662.40,357.74" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="484.80" y="377.71">+ export(p: Path): void</tspan><tspan x="484.80" y="394.69">+ restore(p): Report</tspan></text>
+<rect x="691.20" y="280.21" width="182.40" height="123.01" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="782.40" y="303.33">AutofillService</tspan></text>
+<polyline points="691.20,312.26 873.60,312.26" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="696.00" y="332.23">- adapter: AutofillPort</tspan><tspan x="696.00" y="349.21">- vault: Vault</tspan></text>
+<polyline points="691.20,357.74 873.60,357.74" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="696.00" y="377.71">+ fill(id, o): void</tspan><tspan x="696.00" y="394.69">+ checkOrigin(a, b): bool</tspan></text>
+<rect x="902.40" y="280.21" width="182.40" height="123.01" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="993.60" y="303.33">TotpService</tspan></text>
+<polyline points="902.40,312.26 1084.80,312.26" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="907.20" y="332.23">- clock: Clock</tspan><tspan x="907.20" y="349.21">- vault: Vault</tspan></text>
+<polyline points="902.40,357.74 1084.80,357.74" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="907.20" y="377.71">+ currentCode(s): String</tspan><tspan x="907.20" y="394.69">+ remaining(): int</tspan></text>
+<rect x="1113.60" y="280.21" width="182.40" height="89.05" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="1204.80" y="303.33">PasswordGenerator</tspan></text>
+<polyline points="1113.60,312.26 1296.00,312.26" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="1118.40" y="332.23">- random: SecureRandom</tspan></text>
+<polyline points="1113.60,340.76 1296.00,340.76" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="1118.40" y="360.73">+ generate(cfg): String</tspan></text>
+<rect x="30.72" y="483.93" width="1523.52" height="254.59" rx="0.00" fill="none" stroke="#000000" stroke-width="1.00"/>
+<rect x="30.72" y="461.85" width="246.14" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.41" fill="#000000" text-anchor="middle"><tspan x="153.79" y="476.42">«package» domain — модель предметной области</tspan></text>
+<rect x="57.60" y="559.77" width="182.40" height="173.95" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="148.80" y="582.88">Vault</tspan></text>
+<polyline points="57.60,591.81 240.00,591.81" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="611.78">- id: UUID</tspan><tspan x="62.40" y="628.76">- createdAt: Instant</tspan><tspan x="62.40" y="645.74">- state: VaultState</tspan></text>
+<polyline points="57.60,654.28 240.00,654.28" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="674.24">+ add(r: VaultRecord):</tspan><tspan x="62.40" y="691.22">void</tspan><tspan x="62.40" y="708.20">+ remove(id): void</tspan><tspan x="62.40" y="725.18">+ search(q): List&lt;…&gt;</tspan></text>
+<rect x="268.80" y="559.77" width="182.40" height="156.97" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="360.00" y="582.88">VaultRecord</tspan></text>
+<polyline points="268.80,591.81 451.20,591.81" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="611.78"># id: RecordId</tspan><tspan x="273.60" y="628.76"># title: String</tspan><tspan x="273.60" y="645.74"># login: String</tspan><tspan x="273.60" y="662.72"># source: Origin</tspan></text>
+<polyline points="268.80,671.26 451.20,671.26" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="691.22">+ masked(): RecordView</tspan><tspan x="273.60" y="708.20">+ reveal(): Secret</tspan></text>
+<rect x="480.00" y="559.77" width="182.40" height="139.99" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="571.20" y="582.88">WalletRecord</tspan></text>
+<polyline points="480.00,591.81 662.40,591.81" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="484.80" y="611.78">- network: String</tspan><tspan x="484.80" y="628.76">- meta: Map</tspan><tspan x="484.80" y="645.74">- secret: Secret</tspan></text>
+<polyline points="480.00,654.28 662.40,654.28" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="484.80" y="674.24">+ revealSecret(): Secret</tspan><tspan x="484.80" y="691.22">+ clearSecret(): void</tspan></text>
+<rect x="691.20" y="559.77" width="182.40" height="89.05" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="782.40" y="582.88">Note</tspan></text>
+<polyline points="691.20,591.81 873.60,591.81" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="696.00" y="611.78">- text: Secret</tspan></text>
+<polyline points="691.20,620.32 873.60,620.32" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="696.00" y="640.28">+ masked(): RecordView</tspan></text>
+<rect x="902.40" y="559.77" width="182.40" height="106.03" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="993.60" y="582.88">Category</tspan></text>
+<polyline points="902.40,591.81 1084.80,591.81" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="907.20" y="611.78">- name: String</tspan><tspan x="907.20" y="628.76">- color: Color</tspan></text>
+<polyline points="902.40,637.30 1084.80,637.30" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="907.20" y="657.26">+ rename(n: String): void</tspan></text>
+<rect x="1113.60" y="559.77" width="182.40" height="139.99" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="1204.80" y="582.88">TotpSecret</tspan></text>
+<polyline points="1113.60,591.81 1296.00,591.81" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="1118.40" y="611.78">- secret: Secret</tspan><tspan x="1118.40" y="628.76">- digits: int</tspan><tspan x="1118.40" y="645.74">- period: int</tspan></text>
+<polyline points="1113.60,654.28 1296.00,654.28" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="1118.40" y="674.24">+ code(at: Instant):</tspan><tspan x="1118.40" y="691.22">String</tspan></text>
+<rect x="1324.80" y="559.77" width="182.40" height="161.21" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="1416.00" y="573.70">«enumeration»</tspan></text>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="1416.00" y="599.12">VaultState</tspan></text>
+<polyline points="1324.80,607.57 1507.20,607.57" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1416.00" y="627.53">NotCreated</tspan><tspan x="1416.00" y="644.51">SetupPending</tspan><tspan x="1416.00" y="661.49">Locked</tspan><tspan x="1416.00" y="678.47">Authenticating</tspan><tspan x="1416.00" y="695.46">Unlocked</tspan><tspan x="1416.00" y="712.44">Locking</tspan></text>
+<rect x="30.72" y="763.48" width="1523.52" height="163.72" rx="0.00" fill="none" stroke="#000000" stroke-width="1.00"/>
+<rect x="30.72" y="741.40" width="278.40" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.41" fill="#000000" text-anchor="middle"><tspan x="169.92" y="755.97">«package» security — криптография и аутентификация</tspan></text>
+<rect x="57.60" y="795.16" width="182.40" height="127.24" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="148.80" y="809.10">«interface»</tspan></text>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="148.80" y="834.51">CryptoProvider</tspan></text>
+<polyline points="57.60,842.96 240.00,842.96" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="862.93">+ encrypt(p, k): byte[]</tspan><tspan x="62.40" y="879.91">+ decrypt(c, k): byte[]</tspan><tspan x="62.40" y="896.89">+ deriveKey(p, s):</tspan><tspan x="62.40" y="913.87">SecretKey</tspan></text>
+<rect x="268.80" y="795.16" width="182.40" height="123.01" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="360.00" y="818.27">JceCryptoProvider</tspan></text>
+<polyline points="268.80,827.21 451.20,827.21" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="847.17">- transformation: String</tspan><tspan x="273.60" y="864.15">- kdf: String</tspan></text>
+<polyline points="268.80,872.69 451.20,872.69" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="892.65">+ encrypt(...): byte[]</tspan><tspan x="273.60" y="909.63">+ decrypt(...): byte[]</tspan></text>
+<rect x="480.00" y="795.16" width="182.40" height="92.25" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="571.20" y="809.10">«interface»</tspan></text>
+<text font-size="18.13" fill="#000000" text-anchor="middle"><tspan x="571.20" y="833.71">Fido2Authenticator</tspan></text>
+<polyline points="480.00,841.93 662.40,841.93" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="484.80" y="861.90">+ requestAssertion(ch): …</tspan><tspan x="484.80" y="878.88">+ isRegistered(k): boolean</tspan></text>
+<rect x="691.20" y="795.16" width="182.40" height="101.40" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="15.45" fill="#000000" text-anchor="middle"><tspan x="782.40" y="814.66">UsbFido2Authenticator</tspan></text>
+<polyline points="691.20,822.58 873.60,822.58" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="696.00" y="842.54">- device: HidDevice</tspan><tspan x="696.00" y="859.52">- timeout: Duration</tspan></text>
+<polyline points="691.20,868.06 873.60,868.06" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="696.00" y="888.02">+ requestAssertion(ch): …</tspan></text>
+<rect x="902.40" y="795.16" width="182.40" height="117.35" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="14.68" fill="#000000" text-anchor="middle"><tspan x="993.60" y="813.86">MasterPasswordVerifier</tspan></text>
+<polyline points="902.40,821.55 1084.80,821.55" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="907.20" y="841.51">- crypto: CryptoProvider</tspan></text>
+<polyline points="902.40,850.05 1084.80,850.05" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="907.20" y="870.01">+ verify(pwd: char[]):</tspan><tspan x="907.20" y="886.99">bool</tspan><tspan x="907.20" y="903.97">+ enroll(pwd): Verifier</tspan></text>
+<rect x="30.72" y="952.16" width="1523.52" height="130.04" rx="0.00" fill="none" stroke="#000000" stroke-width="1.00"/>
+<rect x="30.72" y="930.08" width="267.65" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.41" fill="#000000" text-anchor="middle"><tspan x="164.54" y="944.65">«package» infrastructure — хранение и интеграция</tspan></text>
+<rect x="57.60" y="956.96" width="182.40" height="100.37" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="14.68" fill="#000000" text-anchor="middle"><tspan x="148.80" y="975.66">WindowsSessionListener</tspan></text>
+<polyline points="57.60,983.35 240.00,983.35" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="1003.32">- handler: LockHandler</tspan></text>
+<polyline points="57.60,1011.85 240.00,1011.85" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="62.40" y="1031.82">+ start(): void</tspan><tspan x="62.40" y="1048.80">+ onSessionLock(e): void</tspan></text>
+<rect x="268.80" y="956.96" width="182.40" height="93.28" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="11.04" fill="#000000" text-anchor="middle" font-style="italic"><tspan x="360.00" y="970.90">«interface»</tspan></text>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="360.00" y="996.31">VaultRepository</tspan></text>
+<polyline points="268.80,1004.77 451.20,1004.77" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="273.60" y="1024.73">+ load(): VaultSnapshot</tspan><tspan x="273.60" y="1041.71">+ save(s): void</tspan></text>
+<rect x="480.00" y="956.96" width="182.40" height="120.44" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="16.98" fill="#000000" text-anchor="middle"><tspan x="571.20" y="978.07">FileVaultRepository</tspan></text>
+<polyline points="480.00,986.44 662.40,986.44" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="484.80" y="1006.40">- path: Path</tspan><tspan x="484.80" y="1023.38">- crypto: CryptoProvider</tspan></text>
+<polyline points="480.00,1031.92 662.40,1031.92" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="484.80" y="1051.89">+ load(): VaultSnapshot</tspan><tspan x="484.80" y="1068.87">+ save(s): void</tspan></text>
+<rect x="691.20" y="956.96" width="182.40" height="106.03" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="782.40" y="980.08">BackupCodec</tspan></text>
+<polyline points="691.20,989.01 873.60,989.01" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="696.00" y="1008.98">- crypto: CryptoProvider</tspan></text>
+<polyline points="691.20,1017.51 873.60,1017.51" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="696.00" y="1037.48">+ encode(v, pwd): byte[]</tspan><tspan x="696.00" y="1054.46">+ validate(b): boolean</tspan></text>
+<rect x="902.40" y="956.96" width="182.40" height="83.39" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="14.68" fill="#000000" text-anchor="middle"><tspan x="993.60" y="975.66">BrowserAutofillAdapter</tspan></text>
+<polyline points="902.40,983.35 1084.80,983.35" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="907.20" y="1003.32">- browser: String</tspan></text>
+<polyline points="902.40,1011.85 1084.80,1011.85" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="907.20" y="1031.82">+ send(f): void</tspan></text>
+<rect x="1113.60" y="956.96" width="182.40" height="106.03" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="18.90" fill="#000000" text-anchor="middle"><tspan x="1204.80" y="980.08">ClipboardGuard</tspan></text>
+<polyline points="1113.60,989.01 1296.00,989.01" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="1118.40" y="1008.98">- ttl: Duration</tspan></text>
+<polyline points="1113.60,1017.51 1296.00,1017.51" fill="none" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="1118.40" y="1037.48">+ copy(s: Secret): void</tspan><tspan x="1118.40" y="1054.46">+ clear(): void</tspan></text>
+<polyline points="240.00,79.68 268.80,79.68" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="257.40,84.76 268.80,79.68 257.40,74.60" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="213.12" y="55.96" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="256.32" y="69.42">1</tspan></text>
+<rect x="209.28" y="55.96" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="252.48" y="69.42">1</tspan></text>
+<polyline points="304.32,245.65 204.48,280.21" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="213.59,271.69 204.48,280.21 216.91,281.28" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="148.80,454.17 148.80,559.77" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="143.72,548.36 148.80,559.77 153.88,548.36" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="120.00" y="469.81" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="163.20" y="483.27">1</tspan></text>
+<rect x="120.00" y="525.49" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="163.20" y="538.95">1</tspan></text>
+<polyline points="360.00,437.19 360.00,559.77" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="354.92,548.36 360.00,559.77 365.08,548.36" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="240.00,638.25 268.80,638.25" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="249.60,638.25 249.60,644.40 230.40,638.25 249.60,632.11" fill="#000000" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="213.12" y="614.53" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="256.32" y="627.99">1</tspan></text>
+<rect x="209.28" y="614.53" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="252.48" y="627.99">0..*</tspan></text>
+<polyline points="316.80,559.77 316.80,549.21 528.00,549.21 528.00,559.77" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="528.00,559.77 523.73,548.04 532.27,548.04" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="316.80,559.77 316.80,549.21 739.20,549.21 739.20,559.77" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="739.20,559.77 734.93,548.04 743.47,548.04" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="89.28,559.77 89.28,492.57 1356.48,492.57 1356.48,559.77" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1351.40,548.36 1356.48,559.77 1361.56,548.36" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="31.68" y="525.49" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="74.88" y="538.95">1</tspan></text>
+<rect x="1327.68" y="525.49" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1370.88" y="538.95">1</tspan></text>
+<polyline points="417.60,559.77 419.52,506.97 1053.12,506.97 1051.20,559.77" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1046.54,548.19 1051.20,559.77 1056.69,548.56" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="360.92" y="524.98" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="404.12" y="538.44">0..*</tspan></text>
+<rect x="1023.30" y="526.03" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1066.50" y="539.49">1</tspan></text>
+<polyline points="302.40,559.77 302.40,519.45 1147.20,519.45 1147.20,559.77" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1142.12,548.36 1147.20,559.77 1152.28,548.36" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="244.80" y="525.49" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="288.00" y="538.95">0..*</tspan></text>
+<rect x="1118.40" y="525.49" width="86.40" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1161.60" y="538.95">0..1</tspan></text>
+<polyline points="57.60,395.99 19.20,395.99 19.20,858.78 57.60,858.78" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="46.20,863.86 57.60,858.78 46.20,853.70" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="240.00,343.19 254.40,343.19 254.40,781.72 528.00,781.72 528.00,795.16" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="522.92,783.76 528.00,795.16 533.08,783.76" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="288.00" y="760.88" width="211.20" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="393.60" y="774.34">assertion</tspan></text>
+<polyline points="240.00,858.78 268.80,856.66" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polygon points="268.80,856.66 257.42,861.78 256.79,853.27" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="662.40,841.29 691.20,845.86" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polygon points="691.20,845.86 678.95,848.23 680.29,839.80" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="451.20,1003.60 480.00,1017.18" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polygon points="480.00,1017.18 467.57,1016.04 471.21,1008.32" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="57.60,376.79 30.72,376.79 30.72,1003.60 268.80,1003.60" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="257.40,1008.68 268.80,1003.60 257.40,998.53" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="57.60,1007.15 42.24,1007.15 42.24,362.39 57.60,362.39" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="46.20,367.47 57.60,362.39 46.20,357.31" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="621.12,403.22 621.12,538.65 676.80,538.65 676.80,941.60 822.72,941.60 822.72,956.96" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="817.64,945.56 822.72,956.96 827.80,945.56" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="832.32,403.22 832.32,538.65 888.00,538.65 888.00,941.60 950.40,941.60 950.40,956.96" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="945.32,945.56 950.40,956.96 955.48,945.56" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1043.52,403.22 1043.52,521.37 1099.20,521.37 1260.48,521.37 1260.48,559.77" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="1255.40,548.36 1260.48,559.77 1265.56,548.36" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="979.20" y="500.53" width="211.20" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1084.80" y="513.99">code()</tspan></text>
+<polyline points="419.52,918.17 419.52,941.60 630.72,941.60 630.72,956.96" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="625.64,945.56 630.72,956.96 635.80,945.56" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="489.60,54.72 1043.52,54.72 1060.80,72.00 1060.80,115.42 489.60,115.42" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1043.52,54.72 1043.52,72.00 1060.80,72.00" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="499.20" y="74.42">Пакеты соответствуют модульной архитектуре ADR-0001: слой ui не обращается к domain</tspan><tspan x="499.20" y="89.21">напрямую — только через сервисы application (DES-CMP-001). Все секретные поля</tspan><tspan x="499.20" y="104.01">хранятся внутри домена как Secret и не индексируются (REQ-SEC-006).</tspan></text>
+<polygon points="1328.64,280.21 1504.32,280.21 1521.60,297.49 1521.60,385.29 1328.64,385.29" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1504.32,280.21 1504.32,297.49 1521.60,297.49" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="1338.24" y="299.91">Криптоалгоритмы</tspan><tspan x="1338.24" y="314.71">и KDF — предмет</tspan><tspan x="1338.24" y="329.50">ADR-0002 (PoC).</tspan><tspan x="1338.24" y="344.29">SecureRandom —</tspan><tspan x="1338.24" y="359.09">источник</tspan><tspan x="1338.24" y="373.88">случайности.</tspan></text>
+<polygon points="1123.20,797.08 1437.12,797.08 1454.40,814.36 1454.40,887.37 1123.20,887.37" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1437.12,797.08 1437.12,814.36 1454.40,814.36" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="1132.80" y="816.78">Адаптеры скрывают детали Windows,</tspan><tspan x="1132.80" y="831.57">FIDO2 и браузера (REQ-PORT-001).</tspan><tspan x="1132.80" y="846.36">VaultService проверяет мастер-пароль</tspan><tspan x="1132.80" y="861.16">через MasterPasswordVerifier и требует</tspan><tspan x="1132.80" y="875.95">assertion от Fido2Authenticator.</tspan></text>
+</svg>

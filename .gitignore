@@ -75,3 +75,5 @@ lab1/
 # ===== Временные зависимости рендеринга лабораторной работы №5 =====
 lab5/scripts/node_modules/
 lab5/scripts/__pycache__/
+lab6/scripts/node_modules/
+lab6/scripts/__pycache__/

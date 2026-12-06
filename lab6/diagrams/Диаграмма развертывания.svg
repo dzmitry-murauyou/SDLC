@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420.00mm" height="297.00mm" viewBox="0 0 1587.40 1122.52" font-family="DejaVu Sans">
+<rect x="0" y="0" width="1587.40" height="1122.52" fill="#ffffff"/>
+<polygon points="52.80,59.52 72.00,40.32 1060.80,40.32 1041.60,59.52" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="1041.60,59.52 1060.80,40.32 1060.80,741.12 1041.60,760.32" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="52.80" y="59.52" width="988.80" height="700.80" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="547.20" y="79.60">«device»</tspan><tspan x="547.20" y="96.58">Рабочая станция пользователя</tspan><tspan x="547.20" y="113.56">Windows 10 или новее, x64</tspan></text>
+<rect x="81.60" y="134.40" width="931.20" height="443.52" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="547.20" y="154.48">«executionEnvironment»</tspan><tspan x="547.20" y="171.46">JRE 21 (Temurin LTS)</tspan><tspan x="547.20" y="188.44">java -jar Guardian.jar</tspan></text>
+<rect x="110.40" y="222.72" width="871.68" height="318.72" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="546.24" y="246.67">«artifact» Guardian.jar — модульный монолит (ADR-0001)</tspan></text>
+<polyline points="120.00,259.20 972.48,259.20" fill="none" stroke="#000000" stroke-width="0.62" stroke-linejoin="round"/>
+<rect x="127.68" y="266.88" width="240.00" height="259.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="127.68" y="266.88" width="240.00" height="24.96" rx="0.00" fill="none" stroke="#000000" stroke-width="0.84"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="247.68" y="282.82">«package» ui</tspan></text>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="139.20" y="403.79">GuardianUI (Swing)</tspan><tspan x="139.20" y="418.58">VaultViewModel</tspan></text>
+<rect x="386.88" y="266.88" width="292.80" height="259.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="386.88" y="266.88" width="292.80" height="24.96" rx="0.00" fill="none" stroke="#000000" stroke-width="0.84"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="533.28" y="282.82">«package» application</tspan></text>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="398.40" y="381.60">ApplicationServices</tspan><tspan x="398.40" y="396.39">VaultService</tspan><tspan x="398.40" y="411.18">RecordService</tspan><tspan x="398.40" y="425.98">BackupService, AutofillService</tspan><tspan x="398.40" y="440.77">TotpService, PasswordGenerator</tspan></text>
+<rect x="698.88" y="266.88" width="273.60" height="259.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<rect x="698.88" y="266.88" width="273.60" height="24.96" rx="0.00" fill="none" stroke="#000000" stroke-width="0.84"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="835.68" y="282.82">«package» security</tspan></text>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="710.40" y="396.39">JceCryptoProvider</tspan><tspan x="710.40" y="411.18">UsbFido2Authenticator</tspan><tspan x="710.40" y="425.98">MasterPasswordVerifier</tspan></text>
+<rect x="127.68" y="499.20" width="837.12" height="55.68" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.22" fill="#000000" text-anchor="start"><tspan x="132.48" y="513.22">«package» infrastructure</tspan></text>
+<text font-size="8.26" fill="#000000" text-anchor="start"><tspan x="336.00" y="516.70">FileVaultRepository · BackupCodec · ClipboardGuard · WindowsSessionListener · BrowserAutofillAdapter</tspan></text>
+<rect x="93.12" y="599.04" width="908.16" height="136.32" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="start"><tspan x="97.92" y="616.27">«device» Локальный диск (NTFS)</tspan></text>
+<rect x="110.40" y="633.60" width="331.20" height="88.32" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="0.84"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="276.00" y="648.58">«artifact» vault.gvault</tspan></text>
+<text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="276.00" y="684.11">зашифрованное хранилище записей, категорий,</tspan><tspan x="276.00" y="698.90">заметок и wallet-secrets</tspan></text>
+<rect x="465.60" y="633.60" width="513.60" height="88.32" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="0.84"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="722.40" y="648.58">«artifact» backup-*.gvb</tspan></text>
+<text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="722.40" y="684.11">резервная копия Guardian; создаётся</tspan><tspan x="722.40" y="698.90">BackupCodec по команде пользователя</tspan></text>
+<polygon points="1108.80,91.20 1128.00,72.00 1545.60,72.00 1526.40,91.20" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="1526.40,91.20 1545.60,72.00 1545.60,187.20 1526.40,206.40" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="1108.80" y="91.20" width="417.60" height="115.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1317.60" y="111.28">«device»</tspan><tspan x="1317.60" y="128.26">USB-ключ FIDO2/WebAuthn</tspan><tspan x="1317.60" y="145.24">второй фактор разблокировки</tspan></text>
+<polygon points="1108.80,259.20 1128.00,240.00 1545.60,240.00 1526.40,259.20" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="1526.40,259.20 1545.60,240.00 1545.60,355.20 1526.40,374.40" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="1108.80" y="259.20" width="417.60" height="115.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1317.60" y="279.28">«device»</tspan><tspan x="1317.60" y="296.26">Браузер Windows</tspan><tspan x="1317.60" y="313.24">утверждённый владельцем продукта</tspan></text>
+<polygon points="1108.80,427.20 1128.00,408.00 1545.60,408.00 1526.40,427.20" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="1526.40,427.20 1545.60,408.00 1545.60,523.20 1526.40,542.40" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="1108.80" y="427.20" width="417.60" height="115.20" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1317.60" y="447.28">«device»</tspan><tspan x="1317.60" y="464.26">Внешний накопитель</tspan><tspan x="1317.60" y="481.24">хранение резервной копии</tspan></text>
+<polygon points="1108.80,595.20 1128.00,576.00 1545.60,576.00 1526.40,595.20" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polygon points="1526.40,595.20 1545.60,576.00 1545.60,676.80 1526.40,696.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="1108.80" y="595.20" width="417.60" height="100.80" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="12.67" fill="#000000" text-anchor="middle"><tspan x="1317.60" y="615.28">«system»</tspan><tspan x="1317.60" y="632.26">Windows: сеанс и буфер</tspan><tspan x="1317.60" y="649.24">блокировка, выход, очистка</tspan></text>
+<polyline points="1041.60,198.72 1108.80,155.52" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="945.60" y="113.56" width="240.00" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1065.60" y="127.02">«USB HID / CTAP2»</tspan></text>
+<polyline points="1041.60,352.32 1108.80,321.60" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="945.60" y="280.60" width="240.00" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1065.60" y="294.06">«native messaging»</tspan></text>
+<polyline points="1041.60,534.72 1108.80,489.60" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="940.80" y="443.80" width="240.00" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1060.80" y="457.26">«файловый ввод-вывод»</tspan></text>
+<polyline points="1041.60,688.32 1108.80,645.12" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<rect x="950.40" y="599.32" width="240.00" height="18.63" rx="0.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/><text font-size="11.04" fill="#000000" text-anchor="middle"><tspan x="1070.40" y="612.78">«Win32 API»</tspan></text>
+<polygon points="57.60,796.80 765.12,796.80 782.40,814.08 782.40,872.29 57.60,872.29" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="765.12,796.80 765.12,814.08 782.40,814.08" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="67.20" y="816.50">Развёртывание локальное: серверная часть и сетевые сервисы отсутствуют.</tspan><tspan x="67.20" y="831.29">Единственный исполняемый артефакт Guardian.jar запускается в JRE 21;</tspan><tspan x="67.20" y="846.09">FIDO2-ключ, браузер, диск и Windows-сеанс — внешние узлы, с которыми</tspan><tspan x="67.20" y="860.88">приложение взаимодействует через локальные интерфейсы (DES-DEP-001).</tspan></text>
+<polygon points="816.00,796.80 1509.12,796.80 1526.40,814.08 1526.40,872.29 816.00,872.29" fill="#FFFFFF" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<polyline points="1509.12,796.80 1509.12,814.08 1526.40,814.08" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="825.60" y="816.50">Версия JDK и библиотек фиксируется сборкой (REQ-BUILD-001); перенос на другой</tspan><tspan x="825.60" y="831.29">компьютер выполняется копированием jar и восстановлением vault из копии</tspan><tspan x="825.60" y="846.09">(REQ-FUNC-008). Сетевые протоколы и blockchain/RPC не используются</tspan><tspan x="825.60" y="860.88">(CON-05, REQ-AVAIL-001).</tspan></text>
+<rect x="57.60" y="955.20" width="1468.80" height="122.88" rx="0.00" fill="none" stroke="#000000" stroke-width="0.84"/>
+<rect x="57.60" y="955.20" width="196.80" height="22.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="1.00"/>
+<text font-size="9.22" fill="#000000" text-anchor="middle"><tspan x="156.00" y="969.70">Условные обозначения</tspan></text>
+<polygon points="81.60,1019.52 93.12,1008.00 168.00,1008.00 156.48,1019.52" fill="#FFFFFF" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<polygon points="156.48,1019.52 168.00,1008.00 168.00,1054.08 156.48,1065.60" fill="#FFFFFF" stroke="#000000" stroke-width="0.84" stroke-linejoin="round"/>
+<rect x="81.60" y="1019.52" width="74.88" height="46.08" rx="0.00" fill="#FFFFFF" stroke="#000000" stroke-width="0.84"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="211.20" y="1027.79">«device» / «executionEnvironment» — узел развёртывания;</tspan><tspan x="211.20" y="1042.58">«artifact» — размещаемый в узле файл.</tspan></text>
+<polyline points="206.40,1065.60 264.00,1065.60" fill="none" stroke="#000000" stroke-width="1.00" stroke-linejoin="round"/>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="283.20" y="1069.74">линия связи с указанием протокола</tspan></text>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="729.60" y="1025.19">Вложенность отражает физическое</tspan><tspan x="729.60" y="1039.98">размещение: узел → среда выполнения →</tspan><tspan x="729.60" y="1054.78">артефакт → модули.</tspan></text>
+<text font-size="11.04" fill="#000000" text-anchor="start"><tspan x="1132.80" y="1025.19">Внешние узлы показаны справа в том же</tspan><tspan x="1132.80" y="1039.98">порядке, что и линии связи</tspan><tspan x="1132.80" y="1054.78">(сверху вниз).</tspan></text>
+</svg>
